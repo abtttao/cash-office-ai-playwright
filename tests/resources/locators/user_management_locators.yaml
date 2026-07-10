@@ -1,0 +1,29 @@
+# User and Branch Management — locator definitions
+# All values must be verified against the live PPE application before use.
+# Use /find-locator to discover and populate these entries.
+# Key naming: snake_case. Strategy preference: data-testid > ARIA > semantic XPath.
+
+# Navigation
+USER_MGMT_NAV_LINK: ""
+
+# Page identification
+USER_MGMT_PAGE_HEADER: ""
+
+# User creation form
+USER_CREATE_BTN: ""
+USER_FORM_USERNAME_FIELD: ""
+USER_FORM_ROLE_DROPDOWN: ""
+USER_FORM_BRANCH_DROPDOWN: ""
+USER_FORM_SAVE_BTN: ""
+USER_SAVE_SUCCESS_INDICATOR: ""
+
+# User deactivation
+USER_DEACTIVATE_CONFIRM_BTN: ""
+USER_DEACTIVATE_SUCCESS_INDICATOR: ""
+
+# Shared login locators (also used by common.resource)
+LOGIN_USERNAME_FIELD: ""
+LOGIN_PASSWORD_FIELD: ""
+LOGIN_SUBMIT_BTN: ""
+POST_LOGIN_INDICATOR: ""
+LOGOUT_BTN: ""

@@ -1,0 +1,3 @@
+This is a plain text file used to test the Remaining Balance import wrong-file-type validation.
+The app should reject this file and display an error: "wrong file type" / "ประเภทไฟล์ไม่ถูกต้อง".
+TC_RB_VAL_006 — FINP2P-670

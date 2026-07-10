@@ -1,0 +1,25 @@
+# Safe Management — locator definitions
+# All values must be verified against the live PPE application before use.
+# Use /find-locator to discover and populate these entries.
+# Key naming: snake_case. Strategy preference: data-testid > ARIA > semantic XPath.
+
+# Navigation
+SAFE_MGMT_NAV_LINK: ""
+
+# Page identification
+SAFE_MGMT_PAGE_HEADER: ""
+
+# Safe drop actions
+SAFE_DROP_CREATE_BTN: ""
+SAFE_DROP_AMOUNT_FIELD: ""
+SAFE_DROP_CONFIRM_BTN: ""
+SAFE_DROP_SUCCESS_INDICATOR: ""
+
+# Safe balance display
+SAFE_BALANCE_DISPLAY: ""
+
+# Safe count actions
+SAFE_COUNT_START_BTN: ""
+SAFE_COUNT_FORM: ""
+SAFE_COUNT_SUBMIT_BTN: ""
+SAFE_COUNT_SUCCESS_INDICATOR: ""

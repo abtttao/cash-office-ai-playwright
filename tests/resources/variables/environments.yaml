@@ -1,0 +1,10 @@
+PPE:
+  base_url: https://ppe-cash-office.lotuss.com
+  name: Pre-Production Environment
+  db_host_env_var: CASH_DB_HOST
+  db_name_env_var: CASH_DB_NAME
+
+# Add UAT or production entries here when applicable
+# UAT:
+#   base_url: https://uat-cash-office.lotuss.com
+#   name: User Acceptance Testing

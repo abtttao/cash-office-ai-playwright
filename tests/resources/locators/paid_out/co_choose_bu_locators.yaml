@@ -1,0 +1,6 @@
+# Business Unit selection page — shown after clicking Create Invoice
+# btn_bu_type: needs /find-locator — placeholder based on app button patterns
+
+co_choose_bu_locator:
+    btn_bu_type:    //button[.//span[text()="***replace***"]]
+    lbl_page_title: //div[contains(text(),"Business Unit") or contains(text(),"BU")]

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E2E Test Cases — Cash Office × R10 Integration (SIT)</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #F0F4F8; color: #1E293B; font-size: 14px; }
+
+/* ── HEADER ── */
+.page-header {
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 60%, #0E4D2F 100%);
+  color: #fff; padding: 28px 32px 22px;
+}
+.page-header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+.page-header .sub { color: #94A3B8; font-size: 13px; margin-top: 4px; }
+.header-badges { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+.hbadge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+  color: #E2E8F0; font-size: 12px; padding: 3px 10px; border-radius: 20px; }
+
+/* ── STATS BAR ── */
+.stats-bar {
+  background: #1E293B; display: flex; gap: 0; padding: 0;
+  border-bottom: 2px solid #334155;
+}
+.stat-item { flex: 1; text-align: center; padding: 12px 8px; border-right: 1px solid #334155; }
+.stat-item:last-child { border-right: none; }
+.stat-num { font-size: 22px; font-weight: 700; color: #38BDF8; display: block; }
+.stat-lbl { font-size: 11px; color: #94A3B8; margin-top: 1px; }
+
+/* ── NAV TABS ── */
+.section-nav {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff; border-bottom: 2px solid #E2E8F0;
+  display: flex; gap: 0; overflow-x: auto;
+}
+.nav-tab {
+  padding: 10px 20px; font-size: 13px; font-weight: 600;
+  color: #64748B; cursor: pointer; white-space: nowrap;
+  border-bottom: 3px solid transparent; transition: all 0.15s;
+  text-decoration: none; display: block;
+}
+.nav-tab:hover { color: #0F172A; background: #F8FAFC; }
+.nav-tab.active { color: #005F34; border-bottom-color: #005F34; }
+
+/* ── MAIN CONTENT ── */
+.main { max-width: 1280px; margin: 0 auto; padding: 20px 16px 60px; }
+
+/* ── SECTION ── */
+.bu-section { margin-bottom: 40px; }
+.bu-header {
+  background: linear-gradient(90deg, #005F34, #007A44);
+  color: #fff; padding: 12px 20px; border-radius: 10px 10px 0 0;
+  display: flex; align-items: center; gap: 12px;
+}
+.bu-header.areit { background: linear-gradient(90deg, #7E3FF2, #9F55FF); }
+.bu-header h2 { font-size: 16px; font-weight: 700; }
+.bu-header .tc-count { background: rgba(255,255,255,0.2); font-size: 12px;
+  padding: 2px 10px; border-radius: 12px; }
+
+/* ── GROUP ── */
+.group-wrap { background: #fff; border: 1px solid #E2E8F0; border-top: none;
+  border-radius: 0 0 10px 10px; overflow: hidden; }
+.group-header {
+  background: #F1F5F9; padding: 8px 20px;
+  border-bottom: 1px solid #E2E8F0; border-top: 1px solid #E2E8F0;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px;
+}
+.group-icon { font-size: 14px; }
+
+/* ── TC CARD ── */
+.tc-card {
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid #F1F5F9;
+  display: grid; grid-template-columns: 48px 1fr;
+  gap: 0 14px; align-items: start;
+  transition: background 0.1s;
+}
+.tc-card:hover { background: #FAFCFF; }
+.tc-card:last-child { border-bottom: none; }
+
+/* sub-row (no TC number shown) */
+.tc-card.sub-row { background: #FEFCE8; }
+.tc-card.sub-row:hover { background: #FEF9C3; }
+.tc-card.sub-row .tc-num { visibility: hidden; }
+
+.tc-num {
+  width: 44px; height: 44px; background: #0F172A; color: #fff;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; flex-shrink: 0; margin-top: 2px;
+}
+.tc-num.areit { background: #7E3FF2; }
+
+.tc-body { min-width: 0; }
+.tc-title { font-size: 14px; font-weight: 700; color: #0F172A; margin-bottom: 4px; line-height: 1.4; }
+.tc-subtype { font-size: 12px; color: #64748B; margin-bottom: 8px; }
+
+/* account flow */
+.account-flow {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #F0FDF4; border: 1px solid #BBF7D0;
+  border-radius: 6px; padding: 4px 10px; margin-bottom: 8px;
+  font-size: 12px; font-weight: 600;
+}
+.account-flow .from { color: #B45309; }
+.account-flow .arrow { color: #6B7280; font-size: 14px; }
+.account-flow .to { color: #0369A1; }
+.account-flow .ref { color: #7C3AED; font-size: 11px; font-style: italic; margin-left: 4px; }
+.account-flow.no-r10 { background: #FFF7ED; border-color: #FED7AA; }
+.account-flow.no-r10 .from { color: #92400E; }
+
+/* meta row */
+.tc-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* amount chip */
+.amount-chip {
+  background: #EFF6FF; color: #1D4ED8; border: 1px solid #BFDBFE;
+  font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 600;
+}
+
+/* approver chip */
+.approver-chip {
+  background: #F8FAFC; color: #475569; border: 1px solid #CBD5E1;
+  font-size: 11px; padding: 2px 8px; border-radius: 4px;
+}
+
+/* interface badges */
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 4px; font-weight: 700; }
+.badge-co  { background: #D1FAE5; color: #065F46; }
+.badge-erp { background: #FEF3C7; color: #92400E; }
+.badge-r10 { background: #DBEAFE; color: #1E40AF; }
+.badge-ice { background: #EDE9FE; color: #5B21B6; }
+
+/* email badges */
+.badge-email { background: #FFF7ED; color: #C2410C; border: 1px solid #FDBA74; font-size: 11px; padding: 2px 7px; border-radius: 4px; }
+
+/* report badges */
+.badge-report { background: #F5F3FF; color: #6D28D9; border: 1px solid #C4B5FD; font-size: 11px; padding: 2px 7px; border-radius: 4px; }
+
+/* remark */
+.tc-remark {
+  margin-top: 6px; font-size: 11px; color: #B45309;
+  background: #FFFBEB; border-left: 3px solid #F59E0B;
+  padding: 3px 8px; border-radius: 0 4px 4px 0;
+  display: inline-block;
+}
+
+/* divider within meta */
+.meta-sep { color: #CBD5E1; font-size: 10px; }
+
+/* ── LEGEND ── */
+.legend-bar {
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 8px;
+  padding: 12px 16px; margin-bottom: 20px;
+  display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+}
+.legend-title { font-size: 12px; font-weight: 700; color: #64748B; margin-right: 4px; }
+.legend-group { display: flex; gap: 6px; align-items: center; }
+.legend-sep { width: 1px; height: 20px; background: #E2E8F0; }
+
+/* ── FOOTER ── */
+.page-footer {
+  text-align: center; color: #94A3B8; font-size: 12px;
+  padding: 20px; border-top: 1px solid #E2E8F0; margin-top: 20px; background: #fff;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div class="page-header">
+  <h1>E2E Test Cases — Cash Office × R10 Integration (SIT)</h1>
+  <div class="sub">TC_SIT_CO_Integrate R10 · ชุดทดสอบ End-to-End ครอบคลุม 3 ระบบหลัก</div>
+  <div class="header-badges">
+    <span class="hbadge">CO App</span>
+    <span class="hbadge">ERP (iDocument)</span>
+    <span class="hbadge">R10 (CCM)</span>
+    <span class="hbadge">ICE TAX</span>
+    <span class="hbadge">BU LOTUS · BU AREIT</span>
+    <span class="hbadge">SIT Phase</span>
+  </div>
+</div>
+
+<!-- ══ STATS BAR ══ -->
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-num">27</span><span class="stat-lbl">Test Cases ทั้งหมด</span></div>
+  <div class="stat-item"><span class="stat-num">26</span><span class="stat-lbl">BU LOTUS</span></div>
+  <div class="stat-item"><span class="stat-num">1</span><span class="stat-lbl">BU AREIT</span></div>
+  <div class="stat-item"><span class="stat-num">4</span><span class="stat-lbl">ระบบ (Interface)</span></div>
+  <div class="stat-item"><span class="stat-num">14</span><span class="stat-lbl">TC ที่ผ่าน R10</span></div>
+  <div class="stat-item"><span class="stat-num">10</span><span class="stat-lbl">TC Report</span></div>
+</div>
+
+<!-- ══ NAV ══ -->
+<div class="section-nav">
+  <a class="nav-tab active" href="#bu-lotus">BU LOTUS (26 TCs)</a>
+  <a class="nav-tab" href="#safe-setup">Safe Setup</a>
+  <a class="nav-tab" href="#advance">Advance Invoice</a>
+  <a class="nav-tab" href="#paid-out">Paid Out</a>
+  <a class="nav-tab" href="#reject-cancel">Reject / Cancel</a>
+  <a class="nav-tab" href="#balance">วงเงิน / Reimburse</a>
+  <a class="nav-tab" href="#reports">Reports</a>
+  <a class="nav-tab" href="#bu-areit">BU AREIT (1 TC)</a>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- LEGEND -->
+  <div class="legend-bar">
+    <span class="legend-title">Interface:</span>
+    <div class="legend-group">
+      <span class="badge badge-co">CO</span><span style="font-size:11px;color:#475569">Cash Office App</span>
+    </div>
+    <div class="legend-group">
+      <span class="badge badge-erp">ERP</span><span style="font-size:11px;color:#475569">iDocument / AP</span>
+    </div>
+    <div class="legend-group">
+      <span class="badge badge-r10">R10</span><span style="font-size:11px;color:#475569">R10 (CCM)</span>
+    </div>
+    <div class="legend-group">
+      <span class="badge badge-ice">ICE</span><span style="font-size:11px;color:#475569">ICE TAX</span>
+    </div>
+    <div class="legend-sep"></div>
+    <span class="legend-title">Email:</span>
+    <span class="badge-email">Req</span>
+    <span class="badge-email">Complete</span>
+    <span class="badge-email">Reject</span>
+    <span class="badge-email">Cancel</span>
+    <span class="badge-email">Reminder</span>
+    <div class="legend-sep"></div>
+    <span class="legend-title">Report:</span>
+    <span class="badge-report">Paid-Out</span>
+    <span class="badge-report">ACCT20200</span>
+    <span class="badge-report">Reimburse</span>
+    <span class="badge-report">Movement</span>
+    <span class="badge-report">BIP</span>
+  </div>
+
+  <!-- ════════════════════════════════
+       BU LOTUS
+  ════════════════════════════════ -->
+  <div id="bu-lotus" class="bu-section">
+    <div class="bu-header">
+      <h2>BU LOTUS — Hypermarket &amp; Supermarket</h2>
+      <span class="tc-count">26 Test Cases</span>
+    </div>
+    <div class="group-wrap">
+
+      <!-- ── GROUP: Safe Setup ── -->
+      <div id="safe-setup" class="group-header">
+        <span class="group-icon">🏦</span> Safe Setup &amp; Initial Balance
+      </div>
+
+      <!-- TC 1 -->
+      <div class="tc-card">
+        <div class="tc-num">1</div>
+        <div class="tc-body">
+          <div class="tc-title">Store key Bank Receipt &amp; IT Import Remaining Balance</div>
+          <div class="tc-subtype">รับเงินจากธนาคาร → ตั้งค่า Remaining Balance เริ่มต้น</div>
+          <div class="account-flow">
+            <span class="from">HSBC</span>
+            <span class="arrow">→</span>
+            <span class="to">Cash Office Safe</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store, ITAdmin</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 2 -->
+      <div class="tc-card">
+        <div class="tc-num">2</div>
+        <div class="tc-body">
+          <div class="tc-title">Remaining Balance: Initial Cash — ตั้งวงเงินครั้งแรก</div>
+          <div class="tc-subtype">SupCash โอนเงินจาก CO Safe ไป Petty Cash ผ่าน R10 API (ref: 368)</div>
+          <div class="account-flow">
+            <span class="from">Cash Office Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">Petty Cash Safe</span>
+            <span class="ref">ref: 368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 SupCash, SM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GROUP: Advance Invoice ── -->
+      <div id="advance" class="group-header">
+        <span class="group-icon">📄</span> Create Invoice — Advance (เบิกล่วงหน้า)
+      </div>
+
+      <!-- TC 3a -->
+      <div class="tc-card">
+        <div class="tc-num">3</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Standard: Advance General</div>
+          <div class="tc-subtype">ประกอบการค้า — ทั่วไป</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ 10,001 – 30,000</span>
+            <span class="approver-chip">👤 SupCash, SM, AGM, HOM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="badge badge-ice">ICE</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 3b sub-row -->
+      <div class="tc-card sub-row">
+        <div class="tc-num">3</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Standard: Advance Utility</div>
+          <div class="tc-subtype">ประกอบการค้า — สาธารณูปโภค</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ 30,001 – 100,000</span>
+            <span class="approver-chip">👤 SupCash, SM, AGM, RMD, HO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="badge badge-ice">ICE</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 4a -->
+      <div class="tc-card">
+        <div class="tc-num">4</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Credit memo: Advance General</div>
+          <div class="tc-subtype">คืนเงินประกอบการค้า — ทั่วไป (Paid In ACC 201)</div>
+          <div class="account-flow">
+            <span class="from">201</span>
+            <span class="arrow">→</span>
+            <span class="to">Petty Cash Safe</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ 10,001 – 30,000</span>
+            <span class="approver-chip">👤 SupCash, SM, AGM, HOM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 4b sub-row -->
+      <div class="tc-card sub-row">
+        <div class="tc-num">4</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Debit memo: Advance Utility</div>
+          <div class="tc-subtype">คืนเงินประกอบการค้า — สาธารณูปโภค (Paid In ACC 201)</div>
+          <div class="account-flow">
+            <span class="from">201</span>
+            <span class="arrow">→</span>
+            <span class="to">Petty Cash Safe</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ 30,001 – 100,000</span>
+            <span class="approver-chip">👤 SupCash, SM, AGM, RMD, HO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GROUP: Paid Out ── -->
+      <div id="paid-out" class="group-header">
+        <span class="group-icon">💸</span> Create Invoice — Paid Out (จ่ายค่าใช้จ่าย)
+      </div>
+
+      <!-- TC 5a -->
+      <div class="tc-card">
+        <div class="tc-num">5</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Standard: Paid Out General</div>
+          <div class="tc-subtype">ค่าใช้จ่ายทั่วไป — Auto Approve</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ ≤ 1,000 (Auto Approve)</span>
+            <span class="approver-chip">👤 SupCash, SM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="badge badge-ice">ICE</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 5b sub-row -->
+      <div class="tc-card sub-row">
+        <div class="tc-num">5</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Standard: Paid Out Utility</div>
+          <div class="tc-subtype">ค่าสาธารณูปโภค</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ 1,001 – 10,000</span>
+            <span class="approver-chip">👤 SupCash, SM, HO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="badge badge-ice">ICE</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GROUP: Reject / Cancel ── -->
+      <div id="reject-cancel" class="group-header">
+        <span class="group-icon">🚫</span> Reject / Cancel Invoice
+      </div>
+
+      <!-- TC 6 -->
+      <div class="tc-card">
+        <div class="tc-num">6</div>
+        <div class="tc-body">
+          <div class="tc-title">Reject_3 Invoice</div>
+          <div class="tc-subtype">Reject ครั้งที่ 3 (ถึงขีดจำกัด) — ต้องไม่ส่งไป R10</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 SupCash, SM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Reject</span>
+            <span class="badge-email">Reminder</span>
+          </div>
+          <div class="tc-remark">⚠️ Reject ต้องไม่ส่งไป R10</div>
+        </div>
+      </div>
+
+      <!-- TC 7 -->
+      <div class="tc-card">
+        <div class="tc-num">7</div>
+        <div class="tc-body">
+          <div class="tc-title">Reject Not count Invoice</div>
+          <div class="tc-subtype">Reject แบบไม่นับจำนวน (Multi-level approval path)</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 SupCash, SM, AGM, RMD, HO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Reject</span>
+            <span class="badge-email">Reminder</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 8 -->
+      <div class="tc-card">
+        <div class="tc-num">8</div>
+        <div class="tc-body">
+          <div class="tc-title">Cancel Standard Invoice: Create New (Y)</div>
+          <div class="tc-subtype">ยกเลิก Invoice และสร้าง Invoice ใหม่ทดแทน — ACC 444</div>
+          <div class="account-flow">
+            <span class="from">444</span>
+            <span class="arrow">→</span>
+            <span class="to">Petty Cash Safe</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 SupCash, SM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Cancel</span>
+            <span class="badge-email">Reminder</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 9 -->
+      <div class="tc-card">
+        <div class="tc-num">9</div>
+        <div class="tc-body">
+          <div class="tc-title">Cancel Credit memo Invoice: Not Create New (N)</div>
+          <div class="tc-subtype">ยกเลิก Credit memo โดยไม่สร้างใหม่ — ACC 444</div>
+          <div class="account-flow">
+            <span class="from">444</span>
+            <span class="arrow">→</span>
+            <span class="to">Petty Cash Safe</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 SupCash, SM, HO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Cancel</span>
+            <span class="badge-email">Reminder</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 10 -->
+      <div class="tc-card">
+        <div class="tc-num">10</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Standard (BU AREIT): Advance General</div>
+          <div class="tc-subtype">เงินนิติ - PF (Property Fund) · Petty → 317 (ไม่ใช่ 368)</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">317</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ 30,001 – 100,000</span>
+            <span class="approver-chip">👤 SupCash, SM, AGM, RMD, HOM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+          <div class="tc-remark">💡 BU AREIT ใช้ Account 317 แทน 368</div>
+        </div>
+      </div>
+
+      <!-- TC 11 -->
+      <div class="tc-card">
+        <div class="tc-num">11</div>
+        <div class="tc-body">
+          <div class="tc-title">Accounting payment on ERP</div>
+          <div class="tc-subtype">ทีมบัญชีทำ Payment บน ERP (iDocument) — ไม่ผ่าน R10 โดยตรง</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Accounting</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">Movement</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GROUP: Reimbursement / Balance ── -->
+      <div id="balance" class="group-header">
+        <span class="group-icon">🔄</span> Reimbursement &amp; วงเงิน (Balance Management)
+      </div>
+
+      <!-- TC 12 -->
+      <div class="tc-card">
+        <div class="tc-num">12</div>
+        <div class="tc-body">
+          <div class="tc-title">Reimbursement: Store approve the Reimbursement</div>
+          <div class="tc-subtype">เติมเงิน Petty Cash หลังจาก ERP Payment สำเร็จ (ref: 368 + Payment Number)</div>
+          <div class="account-flow">
+            <span class="from">Cash Office Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">Petty Cash Safe</span>
+            <span class="ref">ref: 368 + Payment Number</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 SupCash, SM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">BIP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 13 -->
+      <div class="tc-card">
+        <div class="tc-num">13</div>
+        <div class="tc-body">
+          <div class="tc-title">Increase Balance — เพิ่มวงเงิน</div>
+          <div class="tc-subtype">ขอเพิ่มวงเงิน Petty Cash จาก CO Safe → R10 API (ref: 368)</div>
+          <div class="account-flow">
+            <span class="from">Cash Office Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">Petty Cash Safe</span>
+            <span class="ref">ref: 368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 SupCash, SM</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-r10">R10</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 14 -->
+      <div class="tc-card">
+        <div class="tc-num">14</div>
+        <div class="tc-body">
+          <div class="tc-title">Decrease Balance — ลดวงเงิน</div>
+          <div class="tc-subtype">ลดวงเงิน Petty Cash — ไม่ผ่าน R10 (เฉพาะ CO App เท่านั้น)</div>
+          <div class="account-flow no-r10">
+            <span class="from">CO App only</span>
+            <span class="arrow">→</span>
+            <span class="to">ไม่ผ่าน R10</span>
+          </div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store, ITAdmin</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Complete</span>
+          </div>
+          <div class="tc-remark">💡 ตรวจสอบ Opening Balance ≥ Remaining Balance ก่อนลด</div>
+        </div>
+      </div>
+
+      <!-- ── GROUP: Reports ── -->
+      <div id="reports" class="group-header">
+        <span class="group-icon">📊</span> Reports — CO App &amp; Analytic (R10)
+      </div>
+
+      <!-- TC 15 -->
+      <div class="tc-card">
+        <div class="tc-num">15</div>
+        <div class="tc-body">
+          <div class="tc-title">CO: Paid-Out Report</div>
+          <div class="tc-subtype">รายงานการจ่ายเงินสดย่อย</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store, Accounting</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">Paid-Out</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 16 -->
+      <div class="tc-card">
+        <div class="tc-num">16</div>
+        <div class="tc-body">
+          <div class="tc-title">CO: ACCT 20200 Report</div>
+          <div class="tc-subtype">รายงานบัญชี ACCT 20200</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Accounting, ITAdmin</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">ACCT 20200</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 17 -->
+      <div class="tc-card">
+        <div class="tc-num">17</div>
+        <div class="tc-body">
+          <div class="tc-title">CO: Reimbursement Report</div>
+          <div class="tc-subtype">รายงานการเติมเงิน Petty Cash</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Accounting, ITAdmin</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">Reimbursement</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 18 -->
+      <div class="tc-card">
+        <div class="tc-num">18</div>
+        <div class="tc-body">
+          <div class="tc-title">CO: Movement Report</div>
+          <div class="tc-subtype">รายงานการเคลื่อนไหวของเงิน</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Accounting, ITAdmin</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">Movement</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 19 -->
+      <div class="tc-card">
+        <div class="tc-num">19</div>
+        <div class="tc-body">
+          <div class="tc-title">Analytic: Daily Paid In Report</div>
+          <div class="tc-subtype">รายงาน Paid In รายวัน (R10 Analytics)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 20 -->
+      <div class="tc-card">
+        <div class="tc-num">20</div>
+        <div class="tc-body">
+          <div class="tc-title">Analytic: Weekly Paid In Report</div>
+          <div class="tc-subtype">รายงาน Paid In รายสัปดาห์ (R10 Analytics)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 21 -->
+      <div class="tc-card">
+        <div class="tc-num">21</div>
+        <div class="tc-body">
+          <div class="tc-title">Analytic: Daily Paid Out Report</div>
+          <div class="tc-subtype">รายงาน Paid Out รายวัน (R10 Analytics)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 22 -->
+      <div class="tc-card">
+        <div class="tc-num">22</div>
+        <div class="tc-body">
+          <div class="tc-title">Analytic: Weekly Paid Out Report</div>
+          <div class="tc-subtype">รายงาน Paid Out รายสัปดาห์ (R10 Analytics)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 23 -->
+      <div class="tc-card">
+        <div class="tc-num">23</div>
+        <div class="tc-body">
+          <div class="tc-title">Analytic: Safe Transfer Report</div>
+          <div class="tc-subtype">รายงานการโอนเงินระหว่าง Safe (R10 Analytics)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 24 -->
+      <div class="tc-card">
+        <div class="tc-num">24</div>
+        <div class="tc-body">
+          <div class="tc-title">Analytic: Cash Movement Report</div>
+          <div class="tc-subtype">รายงานการเคลื่อนไหวเงินสด (R10 Analytics)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 25 -->
+      <div class="tc-card">
+        <div class="tc-num">25</div>
+        <div class="tc-body">
+          <div class="tc-title">Analytic: XXX — Declare Petty Cash Safe</div>
+          <div class="tc-subtype">ประกาศยอดเงิน Petty Cash Safe (R10 Analytics)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TC 26 -->
+      <div class="tc-card">
+        <div class="tc-num">26</div>
+        <div class="tc-body">
+          <div class="tc-title">จัดการเงินเซฟ (Safe Management)</div>
+          <div class="tc-subtype">บริหารจัดการเงินในเซฟ (R10)</div>
+          <div class="tc-meta">
+            <span class="approver-chip">👤 Store</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-r10">R10</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /group-wrap -->
+  </div><!-- /bu-lotus -->
+
+  <!-- ════════════════════════════════
+       BU AREIT
+  ════════════════════════════════ -->
+  <div id="bu-areit" class="bu-section">
+    <div class="bu-header areit">
+      <h2>BU AREIT — Property Fund</h2>
+      <span class="tc-count">1 Test Case</span>
+    </div>
+    <div class="group-wrap">
+
+      <div class="group-header">
+        <span class="group-icon">🏢</span> Create Invoice — AREIT (เงินนิติ PF · Account 368)
+      </div>
+
+      <!-- AREIT TC 1 -->
+      <div class="tc-card">
+        <div class="tc-num areit">1</div>
+        <div class="tc-body">
+          <div class="tc-title">Create Invoice Standard: Paid Out Utility</div>
+          <div class="tc-subtype">ค่าสาธารณูปโภค BU AREIT — ใช้ Account 368 (เหมือน Lotus แต่ BU แยก)</div>
+          <div class="account-flow">
+            <span class="from">Petty Cash Safe</span>
+            <span class="arrow">→</span>
+            <span class="to">368</span>
+          </div>
+          <div class="tc-meta">
+            <span class="amount-chip">฿ 30,001 – 100,000</span>
+            <span class="approver-chip">👤 SupCash, SM, AGM, RMD, HO</span>
+            <span class="meta-sep">|</span>
+            <span class="badge badge-co">CO</span>
+            <span class="badge badge-erp">ERP</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-email">Req</span>
+            <span class="badge-email">Complete</span>
+            <span class="meta-sep">|</span>
+            <span class="badge-report">Paid-Out</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div class="page-footer">
+  Cash Office × R10 Integration — SIT Test Cases &nbsp;·&nbsp; Lotus's IT QA &nbsp;·&nbsp; 2026
+</div>
+
+<script>
+// Smooth scroll for nav
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', e => {
+    const href = tab.getAttribute('href');
+    if (href && href.startsWith('#')) {
+      e.preventDefault();
+      const target = document.querySelector(href);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    }
+  });
+});
+</script>
+</body>
+</html>

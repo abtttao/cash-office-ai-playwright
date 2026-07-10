@@ -1,0 +1,20 @@
+# Cash-up / End-of-day Reconciliation — locator definitions
+# All values must be verified against the live PPE application before use.
+# Use /find-locator to discover and populate these entries.
+# Key naming: snake_case. Strategy preference: data-testid > ARIA > semantic XPath.
+
+# Navigation
+CASH_UP_NAV_LINK: ""
+
+# Page identification
+CASH_UP_PAGE_HEADER: ""
+
+# Cash-up session actions
+CASH_UP_START_BTN: ""
+CASH_UP_AMOUNT_FIELD: ""
+CASH_UP_SUBMIT_BTN: ""
+CASH_UP_CANCEL_BTN: ""
+
+# Status and feedback
+CASH_UP_STATUS_LABEL: ""
+CASH_UP_SUCCESS_INDICATOR: ""

@@ -1,0 +1,47 @@
+# Master Data > Remaining Balance — page and form locators
+# Status: VERIFIED from live DOM dump and screenshot (2026-06-19)
+# URL confirmed: /data-management/remainingbalance/list
+#
+# Form field interaction pattern:
+#   All fields are plain text inputs (Vue data-v attrs, no combobox).
+#   Use Fill Text directly — no dropdown interaction needed.
+#   Date format: DD-MMM-YY uppercase (e.g. 19-JUL-26); v-calendar accepts typed input.
+#   Fixed Float: number input; Fill Text clears and types value.
+
+co_remaining_balance_locator:
+    # List page
+    btn_new:            "[data-testid='button-new']"
+    btn_import:         "[data-testid='button-import']"
+    btn_edit:           "[data-testid='button-edit']"
+    btn_delete:         "[data-testid='button-delete']"
+
+    # Create/Edit form fields — plain text inputs with stable name attributes
+    drp_supplier_site:      "input[name='suppliersite']"
+    drp_store_number:       "input[name='storeNumber']"
+    drp_cost_center:        "input[name='costCenter']"
+    drp_store_type:         "input[name='storeType']"
+    inp_effective_date:     "[data-testid='date-display']"
+    inp_fixed_float:        "//input[contains(@class,'form-control-number')]"
+
+    # Form actions
+    # btn_save: scoped to dialog — page has multiple base-buttons; [1] = first = Save
+    btn_save:           "xpath=//div[@role='dialog']//button[@data-testid='base-button'][1]"
+    btn_cancel:         "xpath=//div[@role='dialog']//button[normalize-space()='Cancel']"
+    btn_close_modal:    "[data-testid='button-close-modal']"
+
+    # Delete dialog actions — same testid used for all dialog action buttons:
+    #   Confirmation "Are you sure?" → Proceed  (button-close)
+    #   Success "Deleted successfully" → OK      (button-close)
+    #   Warning "Unable to complete"  → OK      (button-close)
+    btn_dialog_action:  "[data-testid='button-close']"
+
+    # Success indicator — TODO: verify toast selector after first save run
+    lbl_success_toast:  ""
+
+    # Import result popup — appears after every Import action (success or failure).
+    # Confirmed 2026-07-08: dialog uses [role='dialog'], OK button = [data-testid='button-close'].
+    lbl_import_result:  "css=[role='dialog']:has([data-testid='button-close'])"
+
+    # Download Log button — inside import result dialog, visible only when Failed > 0.
+    # Confirmed 2026-07-08: button label is "Download Log". data-testid unknown; using text selector.
+    btn_download_log:   "css=[role='dialog'] button:has-text('Download Log')"

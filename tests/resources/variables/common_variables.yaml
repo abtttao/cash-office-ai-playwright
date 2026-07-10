@@ -1,0 +1,21 @@
+BASE_URL: https://ppe-cash-office.lotuss.com
+ENVIRONMENT: PPE
+
+DEFAULT_TIMEOUT: 10s
+PAGE_LOAD_TIMEOUT: 30s
+RETRY_COUNT: 3x
+RETRY_INTERVAL: 2s
+
+BROWSER: chromium
+HEADLESS: false
+VIEWPORT_WIDTH: 1440
+VIEWPORT_HEIGHT: 900
+
+# PPE role-to-env-var mapping (credentials stored in .env, never here)
+# Role          Env var prefix      App role name
+# ITAdmin       CASH_ADMIN_*        Full access — all BU, all config
+# StoreUser     CASH_STOREUSER_*    Store-level — view/entry only
+# SUPCASH       CASH_SUPCASH_*      Supervisor Cash — store approvals
+# SM            CASH_SM_*           Store Manager — approve up to 10,000
+# AM            CASH_AM_*           Area Manager — higher approval tier
+# RMD           CASH_RMD_*          Regional MD — highest store approval

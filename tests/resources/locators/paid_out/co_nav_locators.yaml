@@ -1,0 +1,20 @@
+# Sidebar navigation locators (shared by all features)
+# SPA accordion: two clicks needed — icon first, then sub-label
+
+co_nav_locator:
+    lbl_paid_out:            //li/img[@title="Paid Out"]
+    lbl_paid_out_menu:       //li[img[@title="Paid Out"]]//label[text()="***replace***"]
+    # Globe icon — URL prefix is /data-management/ so title may be "Data Management"
+    # Verified from screenshot: globe is 5th sidebar icon; title attr still unconfirmed
+    lbl_master_data:         //li/img[@title="Data Management"]
+    lbl_master_data_menu:    //li[img[@title="Data Management"]]//label[text()="***replace***"]
+
+co_nav_label:
+    btn_create_invoice:      Create Invoice
+    btn_manage_invoice:      Manage Invoice
+    btn_pending_invoice:     Pending Invoice
+    btn_report:              Report
+    # Master Data sub-menus — verify exact label text with /find-locator before running
+    btn_remaining_balance:   Remaining Balance
+    # Paid Out sub-menus
+    btn_reimbursement:       Reimbursement
