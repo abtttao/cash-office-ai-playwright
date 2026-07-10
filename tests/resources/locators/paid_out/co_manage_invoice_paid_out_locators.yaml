@@ -1,0 +1,20 @@
+# Manage Invoice — Paid Out locators
+# Migrated from paid_in/co_manage_invoice_locator.yaml — now owned by paid_out
+
+co_manage_invoice_locator:
+    search_information:
+        txt_information:  //div[label[text()="***replace***"]]/following-sibling::div//input
+        buttons:
+            btn_view:          //button/span[contains(translate(text(), "View", "view"), "view")]
+            btn_search:        //button/span[contains(translate(text(), "Search", "search"), "search")]
+            btn_reset:         //button/span[contains(translate(text(), "Reset", "reset"), "reset")]
+            btn_business_unit: //div[label[text()="BU"]]/following-sibling::div//button
+            lbl_choose_option: //span[text()="***replace***"]
+    table_infomation:
+        table_line:                 //tr[@id="myDIV0"]
+        table_line_validate_status: //td//p[text()='***replace***']/parent::td/parent::tr/td//p[text()='Validated']
+        table_line_cancel_status:   //td//p[text()='***replace***']/parent::td/parent::tr/td//p[text()='Canceled']
+
+co_manage_invoice_label:
+    lbl_invoice_number:  Invoice Number
+    lbl_invoice_group:   Invoice Group

@@ -1,0 +1,1384 @@
+<title>Cash Office UAT — E2E Scenarios</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A2540;--green:#005F34;
+  --ground:#EFF3F9;--card:#FFFFFF;--border:#D8E2EE;
+  --t1:#0A2540;--t2:#3D5166;--t3:#7A92A8;
+  --ccm:#1255CC;--ccm-bg:#E8F0FE;
+  --co:#005F34;--co-bg:#E6F4ED;
+  --erp:#5E35B1;--erp-bg:#EDE7F6;
+  --tax:#C62828;--tax-bg:#FFEBEE;
+  --mail:#D84315;--mail-bg:#FBE9E7;
+  --rpt:#37474F;--rpt-bg:#ECEFF1;
+  --aut:#1B5E20;--aut-bg:#F1F8E9;
+  /* Phase accent */
+  --ph1:#0D47A1;--ph1-bg:#E3F2FD;
+  --ph2:#1B5E20;--ph2-bg:#E8F5E9;
+  --ph3:#4A148C;--ph3-bg:#F3E5F5;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--ground);color:var(--t1);font-size:13px;line-height:1.5}
+
+/* ── HEADER ── */
+.hdr{background:var(--navy);padding:16px 28px 12px;position:sticky;top:0;z-index:200;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.hdr-row{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.badge{background:var(--green);color:#fff;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:3px 9px;border-radius:3px}
+.hdr-title{font-size:16px;font-weight:700;color:#fff;letter-spacing:-.01em}
+.hdr-sub{font-size:10px;color:rgba(255,255,255,.5);margin-top:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,.7)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── STORY ARC ── */
+.arc{background:var(--card);border-bottom:2px solid var(--border);padding:0 28px;display:flex;overflow-x:auto;gap:0}
+.arc-phase{display:flex;align-items:center;gap:0;flex-shrink:0}
+.arc-block{padding:14px 20px;display:flex;flex-direction:column;gap:2px;cursor:default}
+.arc-block:hover{background:#F5F8FC}
+.arc-num{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.arc-label{font-size:13px;font-weight:700}
+.arc-sub{font-size:10px;color:var(--t3)}
+.arc-arrow{font-size:20px;color:var(--border);align-self:center;flex-shrink:0;padding:0 4px}
+
+/* ── MAIN ── */
+.main{max-width:1380px;margin:0 auto;padding:22px 20px}
+
+/* ── PHASE SECTION ── */
+.phase{margin-bottom:32px}
+.phase-hdr{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:10px 10px 0 0;border:1px solid;border-bottom:none}
+.ph1 .phase-hdr{background:var(--ph1-bg);border-color:#90CAF9;color:var(--ph1)}
+.ph2 .phase-hdr{background:var(--ph2-bg);border-color:#A5D6A7;color:var(--ph2)}
+.ph3 .phase-hdr{background:var(--ph3-bg);border-color:#CE93D8;color:var(--ph3)}
+.phase-badge{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:100px;background:rgba(0,0,0,.1)}
+.phase-title{font-size:15px;font-weight:700}
+.phase-sub{font-size:11px;opacity:.75;margin-left:auto}
+.phase-body{border:1px solid var(--border);border-top:none;border-radius:0 0 10px 10px;overflow:hidden}
+
+/* ── CARD ── */
+.card{background:var(--card);border-bottom:1px solid var(--border)}
+.card:last-child{border-bottom:none}
+.card-hdr{padding:13px 18px 11px;border-bottom:1px solid #F0F5FB;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card-left{flex:1}
+.card-id{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);font-variant-numeric:tabular-nums}
+.card-title{font-size:13px;font-weight:700;color:var(--t1);margin-top:2px;line-height:1.35;text-wrap:balance}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.tag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap}
+.tag-store{background:#EEF3FF;color:var(--ccm)}
+.tag-inv{background:var(--co-bg);color:var(--co)}
+.tag-amt{background:var(--mail-bg);color:var(--mail)}
+.tag-auto{background:var(--aut-bg);color:var(--aut)}
+.tag-vat{background:var(--erp-bg);color:var(--erp)}
+.tag-rpt{background:var(--rpt-bg);color:var(--rpt)}
+
+/* ── FLOW ── */
+.flow-wrap{padding:12px 18px;border-bottom:1px solid #F0F5FB;overflow-x:auto;background:#FAFBFD}
+.flow{display:flex;align-items:center;gap:0;min-width:max-content}
+.f-node{display:flex;flex-direction:column;align-items:center;gap:3px}
+.f-pill{padding:4px 11px;border-radius:100px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap}
+.f-role{font-size:8px;color:var(--t3);white-space:nowrap;text-align:center;max-width:80px;line-height:1.3}
+.f-arr{padding:0 3px;flex-shrink:0;margin-bottom:12px}
+.f-arr-line{width:18px;height:2px;background:#C5D3E2;position:relative}
+.f-arr-line::after{content:'';position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left:5px solid #C5D3E2}
+
+/* system pills */
+.ccm{background:var(--ccm)}.co{background:var(--co)}.erp{background:var(--erp)}
+.tax{background:var(--tax)}.mail{background:var(--mail)}.rpt{background:var(--rpt)}
+.aut{background:var(--aut)}.rej{background:#B71C1C}.can{background:#E65100}
+
+/* ── STEPS ── */
+.steps{padding:11px 18px 13px}
+.steps-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:7px}
+.step-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.step{display:flex;gap:9px;align-items:flex-start}
+.step-n{font-size:9px;font-weight:800;color:var(--t3);width:14px;flex-shrink:0;padding-top:2px;font-variant-numeric:tabular-nums}
+.step-body{font-size:12px;color:var(--t2);line-height:1.45;flex:1}
+.step-sys{display:inline-flex;padding:0 5px;border-radius:3px;font-size:9px;font-weight:700;color:#fff;margin:0 2px;vertical-align:middle}
+.ok{color:#2E7D32;font-size:11px;display:block;margin-top:2px;font-style:italic}
+
+/* ── META STRIP ── */
+.meta{padding:8px 18px;background:#F7F9FC;border-bottom:1px solid #F0F5FB;display:flex;gap:14px;flex-wrap:wrap}
+.mg{display:flex;align-items:center;gap:5px}
+.ml{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3)}
+.mv{font-size:10px;color:var(--t2)}
+
+/* ── REPORT TABLE ── */
+.rpt-table{width:100%;border-collapse:collapse}
+.rpt-table th{background:#F0F5FB;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3);padding:8px 14px;text-align:left;border-bottom:1px solid var(--border)}
+.rpt-table td{padding:9px 14px;border-bottom:1px solid #F0F5FB;font-size:12px;color:var(--t2);vertical-align:top}
+.rpt-table tr:last-child td{border-bottom:none}
+.rpt-table tr:hover td{background:#FAFBFE}
+
+/* ── TRIGGER CHIP ── */
+.trigger{display:inline-flex;padding:1px 7px;border-radius:3px;font-size:9px;font-weight:700;color:#fff;margin:1px}
+
+/* ── MACRO FLOW (top overview) ── */
+.macro-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:20px}
+.macro-title{font-size:11px;font-weight:700;color:var(--t2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.07em}
+.macro-flow{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:4px}
+.m-phase{background:#F5F8FC;border:1px solid var(--border);border-radius:8px;padding:12px 14px;flex-shrink:0;min-width:170px}
+.m-phase-label{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.m-step{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:10px;color:var(--t2)}
+.m-step:last-child{margin-bottom:0}
+.m-pill{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;color:#fff;white-space:nowrap;flex-shrink:0}
+.m-arr{padding:0 6px;flex-shrink:0;align-self:stretch;display:flex;align-items:center}
+.m-arr-line{width:30px;height:2px;background:var(--border);position:relative}
+.m-arr-line::after{content:'';position:absolute;right:-1px;top:-3px;border:4px solid transparent;border-left:5px solid var(--border)}
+
+@media(max-width:680px){
+  .hdr{padding:10px 12px 8px}
+  .main{padding:12px 10px}
+  .arc{padding:0 10px}
+}
+--bank:#37474F;--bank-bg:#ECEFF1;--petty:#0D47A1;--petty-bg:#E3F2FD;
+.bank{background:#37474F}.petty{background:#0D47A1}
+.safe-tag{display:inline-flex;padding:1px 8px;border-radius:3px;font-size:9px;font-weight:700;white-space:nowrap}
+.safe-co-dn{background:#E6F4ED;color:#005F34}
+.safe-co-up{background:#E6F4ED;color:#005F34}
+.safe-petty-up{background:#E3F2FD;color:#0D47A1}
+.safe-petty-dn{background:#E3F2FD;color:#0D47A1}
+.fork-row{display:flex;align-items:center;gap:6px;margin:4px 0;flex-wrap:wrap}
+.fork-badge{padding:2px 8px;border-radius:3px;font-size:9px;font-weight:700;color:#fff}
+</style>
+
+<!-- ══ HEADER ══ -->
+<header class="hdr">
+  <div class="hdr-row">
+    <span class="badge">UAT · E2E</span>
+    <div>
+      <div class="hdr-title">Cash Office Rebuild — E2E Scenarios (3 Phases)</div>
+      <div class="hdr-sub">CCM R10 → CO Rebuild → ICETAX → ERP Oracle Fusion → Reports · ใช้อ้างอิง FINP2P / TC_SIT_CO_Integrate R10.xlsx</div>
+    </div>
+  </div>
+  <div class="legend">
+    <span class="leg"><span class="dot" style="background:var(--ccm)"></span>CCM R10</span>
+    <span class="leg"><span class="dot" style="background:var(--co)"></span>CO Rebuild</span>
+    <span class="leg"><span class="dot" style="background:var(--erp)"></span>ERP / Oracle</span>
+    <span class="leg"><span class="dot" style="background:var(--tax)"></span>ICETAX</span>
+    <span class="leg"><span class="dot" style="background:var(--mail)"></span>Email</span>
+    <span class="leg"><span class="dot" style="background:var(--rpt)"></span>NCR Report</span>
+  </div>
+</header>
+
+<!-- ══ STORY ARC ══ -->
+<div class="arc">
+  <div class="arc-phase">
+    <div class="arc-block">
+      <span class="arc-num" style="color:var(--ph1)">Phase 1</span>
+      <span class="arc-label" style="color:var(--ph1)">ตั้งวงเงิน</span>
+      <span class="arc-sub">CCM R10 + IT Admin Initial Cash</span>
+    </div>
+  </div>
+  <span class="arc-arrow">›</span>
+  <div class="arc-phase">
+    <div class="arc-block">
+      <span class="arc-num" style="color:var(--ph2)">Phase 2</span>
+      <span class="arc-label" style="color:var(--ph2)">ทำ Invoice</span>
+      <span class="arc-sub">ทุก Invoice Type · ทุก Approval Path</span>
+    </div>
+  </div>
+  <span class="arc-arrow">›</span>
+  <div class="arc-phase">
+    <div class="arc-block">
+      <span class="arc-num" style="color:var(--ph3)">Phase 3</span>
+      <span class="arc-label" style="color:var(--ph3)">ดู Report</span>
+      <span class="arc-sub">8 Report Types · ทุกระบบ</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FULL E2E FLOW DIAGRAM ══ -->
+<div style="padding:16px 20px 0">
+<svg viewBox="0 0 1380 630" xmlns="http://www.w3.org/2000/svg" style="width:100%;border-radius:10px;display:block;background:#F1F5F9">
+  <defs>
+    <marker id="arrd" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#94A3B8"/></marker>
+    <marker id="arrb" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#64B5F6"/></marker>
+    <marker id="arrp" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#CE93D8"/></marker>
+  </defs>
+
+  <!-- Title -->
+  <text x="690" y="22" text-anchor="middle" fill="#1E293B" font-size="13" font-weight="800" font-family="sans-serif">Cash Office — Full E2E Flow + Safe (Phase 1 → 2 → 3)</text>
+
+  <!-- Phase backgrounds -->
+  <rect x="6" y="30" width="358" height="590" fill="#EFF6FF" rx="8" stroke="#BFDBFE" stroke-width="1.5"/>
+  <rect x="372" y="30" width="702" height="590" fill="#F0FDF4" rx="8" stroke="#BBF7D0" stroke-width="1.5"/>
+  <rect x="1082" y="30" width="292" height="590" fill="#FFFBEB" rx="8" stroke="#FDE68A" stroke-width="1.5"/>
+
+  <!-- Phase labels -->
+  <text x="185" y="50" text-anchor="middle" fill="#1D4ED8" font-size="12" font-weight="700" font-family="sans-serif">Phase 1 · ตั้งวงเงิน</text>
+  <text x="723" y="50" text-anchor="middle" fill="#15803D" font-size="12" font-weight="700" font-family="sans-serif">Phase 2 · Paid Out Invoice Flow</text>
+  <text x="1228" y="50" text-anchor="middle" fill="#D97706" font-size="12" font-weight="700" font-family="sans-serif">Phase 3 · Reports</text>
+
+  <!-- ── PHASE 1 ── -->
+  <rect x="72" y="58" width="226" height="38" rx="6" fill="#37474F"/>
+  <text x="185" y="73" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">🏦 Bank Safe</text>
+  <text x="185" y="87" text-anchor="middle" fill="#B0BEC5" font-size="8.5" font-family="sans-serif">ธนาคารส่งเงินมาสาขา</text>
+  <line x1="185" y1="96" x2="185" y2="112" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="72" y="112" width="226" height="38" rx="6" fill="#005F34"/>
+  <text x="185" y="127" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">CO · IT Admin</text>
+  <text x="185" y="141" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">Upload Opening Balance (Fixed Float)</text>
+  <line x1="185" y1="150" x2="185" y2="166" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="48" y="166" width="274" height="48" rx="6" fill="#005F34"/>
+  <text x="185" y="184" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">🟢 CO Safe (CO App)</text>
+  <text x="185" y="198" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">Fixed Float = วงเงิน | Remaining Balance พร้อม</text>
+  <rect x="128" y="205" width="114" height="12" rx="3" fill="#1B5E20"/>
+  <text x="185" y="215" text-anchor="middle" fill="#A7F3D0" font-size="7.5" font-weight="700" font-family="sans-serif">CO Safe พร้อมใช้งาน ✓</text>
+  <line x1="185" y1="217" x2="185" y2="233" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="58" y="233" width="254" height="38" rx="6" fill="#005F34"/>
+  <text x="185" y="248" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Supcash กด Initial Cash</text>
+  <text x="185" y="262" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">SM Approve ✓</text>
+  <line x1="185" y1="271" x2="185" y2="287" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="72" y="287" width="226" height="38" rx="6" fill="#0D47A1"/>
+  <text x="185" y="302" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">CO Auto API Transfer</text>
+  <text x="185" y="316" text-anchor="middle" fill="#BBDEFB" font-size="8.5" font-family="sans-serif">CO Safe → Petty Cash Safe</text>
+  <line x1="185" y1="325" x2="185" y2="341" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="48" y="341" width="274" height="48" rx="6" fill="#0D47A1"/>
+  <text x="185" y="359" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">🔵 Petty Cash Safe (R10)</text>
+  <text x="185" y="373" text-anchor="middle" fill="#BBDEFB" font-size="8.5" font-family="sans-serif">R10 รับ Safe Transfer ↑</text>
+  <rect x="112" y="380" width="146" height="11" rx="3" fill="#1565C0"/>
+  <text x="185" y="389" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700" font-family="sans-serif">= Opening Balance ✓</text>
+  <line x1="185" y1="392" x2="185" y2="408" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="95" y="408" width="180" height="36" rx="6" fill="#0288D1"/>
+  <text x="185" y="423" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">📧 Email ยืนยัน</text>
+  <text x="185" y="437" text-anchor="middle" fill="#E1F5FE" font-size="8.5" font-family="sans-serif">ตั้งวงเงินสำเร็จ</text>
+
+  <rect x="18" y="452" width="334" height="32" rx="5" fill="#DBEAFE"/>
+  <text x="185" y="464" text-anchor="middle" fill="#1D4ED8" font-size="8" font-weight="700" font-family="sans-serif">เพิ่มวงเงิน</text>
+  <text x="185" y="478" text-anchor="middle" fill="#1E40AF" font-size="7.5" font-family="sans-serif">flow เดิม โอน API เฉพาะส่วนต่าง</text>
+  <rect x="186" y="452" width="1" height="32" fill="#93C5FD"/>
+  <text x="330" y="464" text-anchor="middle" fill="#C2410C" font-size="8" font-weight="700" font-family="sans-serif">ลดวงเงิน</text>
+  <text x="330" y="478" text-anchor="middle" fill="#9A3412" font-size="7.5" font-family="sans-serif">IT Admin เท่านั้น ไม่ส่ง API R10</text>
+
+  <!-- ── PHASE 2 ── -->
+  <!-- Row 1: Create → ERP → Supcash → Branch Approve -->
+  <rect x="382" y="58" width="96" height="38" rx="6" fill="#005F34"/>
+  <text x="430" y="73" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">CO</text>
+  <text x="430" y="87" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">สร้าง Invoice</text>
+  <line x1="478" y1="77" x2="492" y2="77" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="492" y="58" width="106" height="38" rx="6" fill="#6A1B9A"/>
+  <text x="545" y="73" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">ERP draft</text>
+  <text x="545" y="87" text-anchor="middle" fill="#E1BEE7" font-size="8.5" font-family="sans-serif">รับทันที (pending)</text>
+  <line x1="598" y1="77" x2="612" y2="77" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="612" y="58" width="96" height="38" rx="6" fill="#005F34"/>
+  <text x="660" y="73" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Supcash</text>
+  <text x="660" y="87" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">Review</text>
+  <line x1="708" y1="77" x2="722" y2="77" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="722" y="55" width="194" height="52" rx="6" fill="#005F34"/>
+  <text x="819" y="72" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Branch Approval</text>
+  <text x="819" y="86" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">SM / SM→AGM / SM→AGM→RMD</text>
+  <rect x="766" y="97" width="106" height="12" rx="3" fill="#FFEBEE"/>
+  <text x="819" y="107" text-anchor="middle" fill="#C62828" font-size="8" font-weight="700" font-family="sans-serif">CO Safe ↓ ทันทีที่ approve</text>
+  <line x1="819" y1="110" x2="819" y2="126" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <!-- ICETAX -->
+  <rect x="739" y="126" width="160" height="34" rx="6" fill="#F57F17"/>
+  <text x="819" y="140" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">ICETAX</text>
+  <text x="819" y="153" text-anchor="middle" fill="#FFF8E1" font-size="8.5" font-family="sans-serif">VAT / WHT บันทึก</text>
+  <line x1="819" y1="160" x2="819" y2="178" stroke="#94A3B8" stroke-width="1.5"/>
+
+  <!-- Fork label -->
+  <rect x="764" y="170" width="110" height="18" rx="4" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="819" y="183" text-anchor="middle" fill="#C2410C" font-size="9" font-weight="700" font-family="sans-serif">⑂ Parallel Fork</text>
+
+  <!-- Fork lines -->
+  <line x1="764" y1="188" x2="618" y2="188" stroke="#64B5F6" stroke-width="1.5"/>
+  <line x1="618" y1="188" x2="618" y2="204" stroke="#64B5F6" stroke-width="1.5" marker-end="url(#arrb)"/>
+  <line x1="874" y1="188" x2="980" y2="188" stroke="#CE93D8" stroke-width="1.5"/>
+  <line x1="980" y1="188" x2="980" y2="204" stroke="#CE93D8" stroke-width="1.5" marker-end="url(#arrp)"/>
+
+  <!-- R10 -->
+  <rect x="510" y="204" width="216" height="46" rx="6" fill="#0D47A1"/>
+  <text x="618" y="222" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">① R10 บันทึก</text>
+  <text x="618" y="236" text-anchor="middle" fill="#BBDEFB" font-size="8.5" font-family="sans-serif">Paid Out: Petty Cash → 368</text>
+  <rect x="558" y="242" width="120" height="11" rx="3" fill="#1565C0"/>
+  <text x="618" y="251" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700" font-family="sans-serif">Petty Cash ↓ (จ่ายออก)</text>
+
+  <!-- HO Approve -->
+  <rect x="910" y="204" width="140" height="46" rx="6" fill="#4A148C"/>
+  <text x="980" y="222" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">② HO Approve</text>
+  <text x="980" y="236" text-anchor="middle" fill="#E1BEE7" font-size="8.5" font-family="sans-serif">HO Accounting</text>
+  <rect x="930" y="242" width="100" height="11" rx="3" fill="#6A1B9A"/>
+  <text x="980" y="251" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="700" font-family="sans-serif">ERP Payment triggered</text>
+
+  <!-- Merge lines -->
+  <line x1="618" y1="253" x2="618" y2="284" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <line x1="980" y1="253" x2="980" y2="284" stroke="#94A3B8" stroke-width="1.5"/>
+  <line x1="980" y1="284" x2="819" y2="284" stroke="#94A3B8" stroke-width="1.5"/>
+  <line x1="819" y1="284" x2="819" y2="300" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <!-- ERP Payment -->
+  <rect x="729" y="300" width="180" height="38" rx="6" fill="#6A1B9A"/>
+  <text x="819" y="315" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">ERP Payment</text>
+  <text x="819" y="329" text-anchor="middle" fill="#E1BEE7" font-size="8.5" font-family="sans-serif">Dr 20200 / Cr 18148</text>
+  <line x1="819" y1="338" x2="819" y2="354" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <!-- CO API Transfer -->
+  <rect x="729" y="354" width="180" height="38" rx="6" fill="#0D47A1"/>
+  <text x="819" y="369" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">CO API Transfer (Auto)</text>
+  <text x="819" y="383" text-anchor="middle" fill="#BBDEFB" font-size="8.5" font-family="sans-serif">Dr 18050 / Cr 18055</text>
+  <line x1="819" y1="392" x2="819" y2="408" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <!-- Petty Cash ↑ -->
+  <rect x="709" y="408" width="220" height="38" rx="6" fill="#0D47A1"/>
+  <text x="819" y="423" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Petty Cash Safe ↑</text>
+  <text x="819" y="437" text-anchor="middle" fill="#BBDEFB" font-size="8.5" font-family="sans-serif">R10 รับ Safe Transfer (Reimburse)</text>
+  <line x1="709" y1="427" x2="612" y2="427" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <!-- Cash Receipt -->
+  <rect x="440" y="408" width="172" height="46" rx="6" fill="#005F34"/>
+  <text x="526" y="426" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Cash Receipt</text>
+  <text x="526" y="440" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">Supcash กด</text>
+  <rect x="478" y="447" width="96" height="11" rx="3" fill="#00C853"/>
+  <text x="526" y="456" text-anchor="middle" fill="#fff" font-size="8" font-weight="700" font-family="sans-serif">CO Safe ↑</text>
+
+  <!-- Safe State Summary bar -->
+  <rect x="372" y="462" width="702" height="22" rx="0" fill="#1E293B"/>
+  <text x="387" y="477" fill="#94A3B8" font-size="7.5" font-weight="700" font-family="sans-serif">SAFE STATE  ▶</text>
+  <rect x="460" y="465" width="120" height="14" rx="3" fill="#B91C1C"/>
+  <text x="520" y="475" text-anchor="middle" fill="#FECACA" font-size="7.5" font-weight="700" font-family="sans-serif">CO Safe ↓ (approve)</text>
+  <rect x="590" y="465" width="116" height="14" rx="3" fill="#1D4ED8"/>
+  <text x="648" y="475" text-anchor="middle" fill="#BFDBFE" font-size="7.5" font-weight="700" font-family="sans-serif">Petty Cash ↓ (R10)</text>
+  <rect x="716" y="465" width="120" height="14" rx="3" fill="#166534"/>
+  <text x="776" y="475" text-anchor="middle" fill="#BBF7D0" font-size="7.5" font-weight="700" font-family="sans-serif">Petty Cash ↑ (API TX)</text>
+  <rect x="846" y="465" width="116" height="14" rx="3" fill="#6B21A8"/>
+  <text x="904" y="475" text-anchor="middle" fill="#E9D5FF" font-size="7.5" font-weight="700" font-family="sans-serif">CO Safe ↑ (Receipt)</text>
+
+  <!-- Paid In section header -->
+  <rect x="372" y="484" width="702" height="22" rx="0" fill="#FEF3C7"/>
+  <text x="723" y="499" text-anchor="middle" fill="#92400E" font-size="9" font-weight="700" font-family="sans-serif">↩ Paid In Flows — Cancel Invoice (ACC 444) · Credit memo (ACC 201)</text>
+
+  <!-- Divider between Cancel and Credit memo -->
+  <line x1="716" y1="506" x2="716" y2="614" stroke="#FDE68A" stroke-width="1.2" stroke-dasharray="3,2"/>
+
+  <!-- == Cancel Invoice (left) == -->
+  <text x="544" y="518" text-anchor="middle" fill="#B45309" font-size="8.5" font-weight="700" font-family="sans-serif">Cancel Invoice</text>
+
+  <rect x="384" y="522" width="110" height="38" rx="5" fill="#7B1FA2"/>
+  <text x="439" y="537" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif">HO Cancel</text>
+  <text x="439" y="551" text-anchor="middle" fill="#E1BEE7" font-size="8" font-family="sans-serif">Status: Cancelled</text>
+
+  <line x1="494" y1="541" x2="508" y2="541" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="508" y="522" width="152" height="38" rx="5" fill="#0D47A1"/>
+  <text x="584" y="537" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif">R10 Revert + Paid In</text>
+  <text x="584" y="551" text-anchor="middle" fill="#BBDEFB" font-size="8" font-family="sans-serif">444 → Petty Cash ↑</text>
+
+  <line x1="660" y1="541" x2="674" y2="541" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="674" y="530" width="34" height="22" rx="4" fill="#1B5E20"/>
+  <text x="691" y="542" text-anchor="middle" fill="#A7F3D0" font-size="8" font-weight="700" font-family="sans-serif">CO↑</text>
+
+  <rect x="384" y="567" width="322" height="14" rx="3" fill="#FCE7F3"/>
+  <text x="545" y="577" text-anchor="middle" fill="#9D174D" font-size="7.5" font-family="sans-serif">CO Safe Remaining ↑ (committed amount released) · Petty Cash ↑ (เงินคืน)</text>
+
+  <!-- == Credit memo (right) == -->
+  <text x="893" y="518" text-anchor="middle" fill="#B45309" font-size="8.5" font-weight="700" font-family="sans-serif">Credit memo</text>
+
+  <rect x="724" y="522" width="130" height="38" rx="5" fill="#005F34"/>
+  <text x="789" y="537" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif">CO สร้าง Paid In</text>
+  <text x="789" y="551" text-anchor="middle" fill="#A7F3D0" font-size="8" font-family="sans-serif">Credit memo</text>
+
+  <line x1="854" y1="541" x2="868" y2="541" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="868" y="522" width="152" height="38" rx="5" fill="#0D47A1"/>
+  <text x="944" y="537" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif">R10 Paid In (201)</text>
+  <text x="944" y="551" text-anchor="middle" fill="#BBDEFB" font-size="8" font-family="sans-serif">201 → Petty Cash ↑</text>
+
+  <line x1="1020" y1="541" x2="1034" y2="541" stroke="#94A3B8" stroke-width="1.5" marker-end="url(#arrd)"/>
+
+  <rect x="1034" y="530" width="30" height="22" rx="4" fill="#1565C0"/>
+  <text x="1049" y="542" text-anchor="middle" fill="#fff" font-size="8" font-weight="700" font-family="sans-serif">P↑</text>
+
+  <rect x="724" y="567" width="322" height="14" rx="3" fill="#E3F2FD"/>
+  <text x="885" y="577" text-anchor="middle" fill="#1E40AF" font-size="7.5" font-family="sans-serif">Petty Cash Safe ↑ เท่านั้น · CO Safe Remaining ไม่เปลี่ยน</text>
+
+  <!-- Paid In vs Paid Out summary -->
+  <rect x="372" y="590" width="702" height="30" rx="0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.5"/>
+  <text x="387" y="604" fill="#374151" font-size="7.5" font-weight="700" font-family="sans-serif">Paid Out:</text>
+  <text x="430" y="604" fill="#374151" font-size="7.5" font-family="sans-serif">Petty Cash → 368 (LOTUS) | AREIT: Petty Cash → 317</text>
+  <text x="387" y="616" fill="#374151" font-size="7.5" font-weight="700" font-family="sans-serif">Paid In:</text>
+  <text x="428" y="616" fill="#374151" font-size="7.5" font-family="sans-serif">Cancel: 444 → Petty Cash | Credit memo: 201 → Petty Cash | ตั้ง/เพิ่มวงเงิน: CO Safe → Petty (ref:368) | Reimburse: CO Safe → Petty (ref:368+ERP)</text>
+
+  <!-- ── PHASE 3 ── -->
+  <rect x="1096" y="58" width="264" height="36" rx="6" fill="#BF360C"/>
+  <text x="1228" y="73" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">NCR Report</text>
+  <text x="1228" y="86" text-anchor="middle" fill="#FFCCBC" font-size="8.5" font-family="sans-serif">Daily PO Summary (สาขา)</text>
+
+  <rect x="1096" y="104" width="264" height="36" rx="6" fill="#BF360C"/>
+  <text x="1228" y="119" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">BIP Report (Oracle)</text>
+  <text x="1228" y="133" text-anchor="middle" fill="#FFCCBC" font-size="8.5" font-family="sans-serif">Weekly Payment Summary</text>
+
+  <rect x="1096" y="150" width="264" height="36" rx="6" fill="#6A1B9A"/>
+  <text x="1228" y="165" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">ERP Reports</text>
+  <text x="1228" y="179" text-anchor="middle" fill="#E1BEE7" font-size="8.5" font-family="sans-serif">AP Voucher / Journal Entry</text>
+
+  <rect x="1096" y="196" width="264" height="46" rx="6" fill="#005F34"/>
+  <text x="1228" y="214" text-anchor="middle" fill="#fff" font-size="10" font-weight="700" font-family="sans-serif">Daily Declare</text>
+  <text x="1228" y="228" text-anchor="middle" fill="#A7F3D0" font-size="8.5" font-family="sans-serif">ตรวจ 2 safe ทุกเช้า</text>
+  <text x="1228" y="240" text-anchor="middle" fill="#69F0AE" font-size="8" font-family="sans-serif">CO Safe + Petty Cash Safe</text>
+
+  <!-- 3 Safes legend -->
+  <rect x="1096" y="252" width="264" height="86" rx="6" fill="#fff" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="1228" y="270" text-anchor="middle" fill="#1E293B" font-size="10" font-weight="700" font-family="sans-serif">3 Safes (TO BE Model)</text>
+  <rect x="1106" y="278" width="11" height="11" rx="2" fill="#37474F"/>
+  <text x="1124" y="288" fill="#37474F" font-size="8.5" font-family="sans-serif">Bank Safe — ธนาคาร (ทีมบัญชี HO)</text>
+  <rect x="1106" y="297" width="11" height="11" rx="2" fill="#005F34"/>
+  <text x="1124" y="307" fill="#005F34" font-size="8.5" font-family="sans-serif">CO Safe — Fixed Float / Remaining (CO App)</text>
+  <rect x="1106" y="316" width="11" height="11" rx="2" fill="#0D47A1"/>
+  <text x="1124" y="326" fill="#0D47A1" font-size="8.5" font-family="sans-serif">Petty Cash Safe — เงินสดจริง (R10 เท่านั้น)</text>
+
+  <!-- Accounting entries -->
+  <rect x="1096" y="348" width="264" height="144" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2"/>
+  <text x="1228" y="366" text-anchor="middle" fill="#1E293B" font-size="10" font-weight="700" font-family="sans-serif">R10 API Transactions</text>
+  <text x="1106" y="378" fill="#6B7280" font-size="7.5" font-family="sans-serif">Transaction</text>
+  <text x="1248" y="378" fill="#6B7280" font-size="7.5" font-family="sans-serif">From → To</text>
+  <line x1="1106" y1="382" x2="1352" y2="382" stroke="#E5E7EB" stroke-width="0.8"/>
+  <text x="1106" y="393" fill="#374151" font-size="7.5" font-family="sans-serif">Bank Receipt</text>
+  <text x="1248" y="393" fill="#374151" font-size="7.5" font-family="sans-serif">HSBC → CO Safe</text>
+  <text x="1106" y="406" fill="#374151" font-size="7.5" font-family="sans-serif">Paid Out (invoice)</text>
+  <text x="1248" y="406" fill="#374151" font-size="7.5" font-family="sans-serif">Petty Cash → 368</text>
+  <text x="1106" y="419" fill="#374151" font-size="7.5" font-family="sans-serif">Paid Out (AREIT)</text>
+  <text x="1248" y="419" fill="#374151" font-size="7.5" font-family="sans-serif">Petty Cash → 317</text>
+  <text x="1106" y="432" fill="#374151" font-size="7.5" font-family="sans-serif">Paid In Cancel</text>
+  <text x="1248" y="432" fill="#374151" font-size="7.5" font-family="sans-serif">444 → Petty Cash</text>
+  <text x="1106" y="445" fill="#374151" font-size="7.5" font-family="sans-serif">Paid In Credit memo</text>
+  <text x="1248" y="445" fill="#374151" font-size="7.5" font-family="sans-serif">201 → Petty Cash</text>
+  <text x="1106" y="458" fill="#0D47A1" font-size="7.5" font-weight="700" font-family="sans-serif">ตั้ง/เพิ่มวงเงิน (ref:368)</text>
+  <text x="1248" y="458" fill="#0D47A1" font-size="7.5" font-weight="700" font-family="sans-serif">CO Safe → Petty</text>
+  <text x="1106" y="471" fill="#0D47A1" font-size="7.5" font-weight="700" font-family="sans-serif">Reimbursement</text>
+  <text x="1248" y="471" fill="#0D47A1" font-size="7.5" font-weight="700" font-family="sans-serif">CO Safe → Petty</text>
+  <text x="1106" y="484" fill="#4B5563" font-size="7" font-family="sans-serif">ref: 368 + เลข Payment จาก ERP</text>
+</svg>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+<!-- ── MACRO OVERVIEW ── -->
+<div class="macro-card">
+  <div class="macro-title">End-to-End Story Flow — ภาพรวมทุก Phase</div>
+  <div class="macro-flow">
+    <div class="m-phase" style="border-color:#90CAF9;background:#EDF4FF">
+      <div class="m-phase-label" style="color:var(--ph1)">Phase 1 · ตั้งวงเงิน</div>
+      <div class="m-step"><span class="m-pill bank">Bank Safe</span>ธนาคารส่งเงินมาสาขา</div>
+      <div class="m-step"><span class="m-pill co">CO</span>IT Admin อัพโหลด Opening Balance</div>
+      <div class="m-step"><span class="m-pill co">CO</span>CO Safe = Fixed Float พร้อม</div>
+      <div class="m-step"><span class="m-pill co">CO</span>Supcash กด Initial Cash → SM approve</div>
+      <div class="m-step"><span class="m-pill petty">Petty Safe</span>CO API Transfer → Petty ↑</div>
+      <div class="m-step"><span class="m-pill mail">Email</span>ยืนยันตั้งวงเงินสำเร็จ</div>
+    </div>
+    <div class="m-arr"><div class="m-arr-line"></div></div>
+    <div class="m-phase" style="border-color:#A5D6A7;background:#EDFAEF">
+      <div class="m-phase-label" style="color:var(--ph2)">Phase 2 · ทำ Invoice</div>
+      <div class="m-step"><span class="m-pill co">CO</span>Storeuser สร้าง invoice</div>
+      <div class="m-step"><span class="m-pill erp">ERP</span>ERP รับทันที (draft/pending)</div>
+      <div class="m-step"><span class="m-pill co">CO</span>Branch Approval → CO Safe ↓</div>
+      <div class="m-step"><span class="m-pill tax">ICETAX</span>VAT / WHT บันทึกระหว่าง approve</div>
+      <div class="m-step"><span class="m-pill co">CO</span>คนสุดท้าย → fork พร้อมกัน 2 ทาง</div>
+      <div class="m-step"><span class="m-pill ccm">R10 บันทึก</span>+ HO Approve (parallel)</div>
+      <div class="m-step"><span class="m-pill erp">ERP</span>ERP Payment (weekly)</div>
+      <div class="m-step"><span class="m-pill petty">Petty Safe</span>CO API Transfer → Petty ↑</div>
+      <div class="m-step"><span class="m-pill co">CO</span>Cash Receipt → CO Safe ↑ (Reimburse)</div>
+    </div>
+    <div class="m-arr"><div class="m-arr-line"></div></div>
+    <div class="m-phase" style="border-color:#CE93D8;background:#F9F0FF">
+      <div class="m-phase-label" style="color:var(--ph3)">Phase 3 · ดู Report</div>
+      <div class="m-step"><span class="m-pill rpt">NCR</span>Daily Paid In/Out</div>
+      <div class="m-step"><span class="m-pill rpt">NCR</span>Weekly Reports</div>
+      <div class="m-step"><span class="m-pill rpt">NCR</span>Safe Transfer + Movement</div>
+      <div class="m-step"><span class="m-pill erp">ERP</span>BIP Report (Oracle)</div>
+      <div class="m-step"><span class="m-pill co">CO</span>ACCT 20200 + Reimburse</div>
+      <div class="m-step"><span class="m-pill co">CO</span>Paid Out Report</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PHASE 1 — ตั้งวงเงิน
+══════════════════════════════════════════════════ -->
+<div class="phase ph1">
+  <div class="phase-hdr">
+    <span class="phase-badge">Phase 1</span>
+    <span class="phase-title">ตั้งวงเงิน — Setup Credit Limit &amp; Initial Cash</span>
+    <span class="phase-sub">S1-01 → S1-03 · ต้องทำก่อน Phase 2 ทุกครั้ง</span>
+  </div>
+  <div class="phase-body">
+
+    <!-- S1-01 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">S1-01 · Bank Safe → IT Admin อัพโหลด Opening Balance (Fixed Float)</div>
+          <div class="card-title">ธนาคารส่งเงินมาสาขา → สาขา key Bank Receipt → IT Admin ตั้ง Opening Balance ใน CO (Fixed Float)</div>
+          <div class="tags">
+            <span class="tag" style="background:#ECEFF1;color:#37474F">Bank Safe</span>
+            <span class="tag tag-inv">CO Master Data</span>
+            <span class="tag" style="background:#EEF3FF;color:#1255CC">Pre-requisite</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">IT Admin (CO) · ทีมบัญชี HO</span></div>
+        <div class="mg"><span class="ml">Safes</span><span class="mv">Bank Safe → CO Safe (CO App) | ยังไม่โอน Petty Cash ในขั้นตอนนี้</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill bank">Bank Safe</div><div class="f-role">ธนาคาร<br>ส่งเงิน</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill bank">Bank Safe</div><div class="f-role">สาขา key<br>Bank Receipt</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">IT Admin<br>อัพโหลด</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO Safe</div><div class="f-role">Fixed Float<br>ตั้งค่าแล้ว</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">แจ้งสาขา<br>Initial Cash</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">ธนาคารโอนเงินมาสาขา → สาขา key <strong>Bank Receipt</strong> เข้า Bank Safe<span class="ok">→ Bank Safe มียอดเงินพร้อม</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">IT Admin login CO → Master Data → Remaining Balance → ตั้ง <strong>Opening Balance (Fixed Float)</strong> ให้สาขา ระบุ Store Number, วงเงินสูงสุด, Effective Date<span class="ok">→ CO Safe มี Fixed Float = วงเงินที่สาขาสามารถเบิกได้</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys mail">Email</span> ระบบแจ้งสาขาให้เข้ามากด Initial Cash บน CO App<span class="ok">→ สาขารับ Email พร้อม amount และ Effective Date</span></div></li>
+          <li class="step"><span class="step-n">4</span><div class="step-body">Verify: CO Master Data แสดง Fixed Float ถูกต้อง, ยังไม่มี Remaining Balance จนกว่าจะกด Initial Cash (S1-02)<span class="ok">→ Fixed Float ≠ Remaining Balance จนกว่าจะโอน</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- S1-02 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">S1-02 · Initial Cash ครั้งแรก → SM Approve → CO API Transfer → Petty Cash Safe ↑</div>
+          <div class="card-title">Supcash กด "Initial Cash" → SM Approve → CO ยิง API Transfer → Petty Cash Safe (R10) เพิ่ม = Opening Balance</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Remaining Balance Module</span>
+            <span class="tag tag-auto">Phase 2.4</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Supcash (กด Initial Cash) → SM (Approve)</span></div>
+        <div class="mg"><span class="ml">Safes</span><span class="mv">CO Safe (Fixed Float set) → CO API Transfer → Petty Cash Safe (R10) ↑ = Opening Balance</span></div>
+        <div class="mg"><span class="ml">Approval Flow</span><span class="mv">Supcash = submit | SM = approve (ใช้ปุ่ม "Initial Cash" บน CO App)</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Supcash<br>กด Initial Cash</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Popup Balance<br>Adjustment</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">SM<br>Approve</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO API</div><div class="f-role">Auto Transfer<br>CO→Petty</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill petty">Petty Safe ↑</div><div class="f-role">R10 รับเงิน<br>Safe Transfer</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">ตั้งวงเงิน<br>สำเร็จ</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">Supcash login CO → Remaining Balance → กด <strong>"Initial Cash"</strong> → Popup แสดง Balance Adjustment (Adjust Cash + Adjust Date) → Submit<span class="ok">→ รอ SM Approve</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">SM login → เห็น notification → Approve<span class="ok">→ SM approve trigger CO ส่ง Auto API Transfer</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys co">CO API</span> ยิง API Transfer อัตโนมัติจาก <strong>CO Safe → Petty Cash Safe (R10)</strong> = ยอด Opening Balance<span class="ok">→ R10 สร้าง Safe Transfer record พร้อม reference number</span></div></li>
+          <li class="step"><span class="step-n">4</span><div class="step-body">ตรวจสอบ: <strong>CO Safe Remaining Balance</strong> = Opening Balance | <strong>Petty Cash Safe (R10)</strong> เพิ่มขึ้น = ยอดเดียวกัน<span class="ok">→ <span class="safe-tag safe-co-up">CO Safe ↑</span> <span class="safe-tag safe-petty-up">Petty Cash ↑</span> ทั้งคู่ถูกต้อง</span></div></li>
+          <li class="step"><span class="step-n">5</span><div class="step-body"><span class="step-sys mail">Email</span> "ตั้งต้นวงเงินสำเร็จ" ส่งถึง Supcash และ SM<span class="ok">→ Email มี amount, วันที่, สาขา ครบ</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- S1-03 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">S1-03 · เพิ่มวงเงิน (Increase Opening Balance)</div>
+          <div class="card-title">IT Admin อัพโหลด Opening Balance ใหม่ (สูงกว่าเดิม) → Supcash Initial Cash → SM Approve → CO API Transfer ส่วนต่าง → Petty Cash ↑</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Remaining Balance — Increase</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">IT Admin (upload) → Supcash (Initial Cash) → SM (Approve)</span></div>
+        <div class="mg"><span class="ml">Safes</span><span class="mv">CO API Transfer เฉพาะ ส่วนต่าง (new - old) → Petty Cash Safe ↑</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">IT Admin<br>upload ใหม่</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">แจ้งสาขา</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Supcash<br>Initial Cash</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">SM<br>Approve</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO API</div><div class="f-role">Transfer<br>ส่วนต่าง</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill petty">Petty Safe ↑</div><div class="f-role">R10 รับ<br>Safe Transfer</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">เพิ่มวงเงิน<br>สำเร็จ</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">IT Admin อัพโหลด Opening Balance ใหม่ที่สูงกว่าเดิม (เช่น จาก 50,000 → 80,000)<span class="ok">→ Fixed Float อัปเดต, Email แจ้งสาขา</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">Supcash กด Initial Cash → SM Approve → CO ส่ง API Transfer <strong>เฉพาะส่วนต่าง</strong> (30,000) ไป Petty Cash Safe<span class="ok">→ <span class="safe-tag safe-petty-up">Petty Cash ↑ 30,000</span> | R10 Safe Transfer record</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body">Verify: Fixed Float = 80,000 | Remaining Balance เพิ่มขึ้น 30,000 | Petty Cash Safe (R10) ตรงกัน<span class="ok">→ ยอดทั้ง 2 ระบบตรงกัน</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- S1-04 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">S1-04 · ลดวงเงิน (Decrease Opening Balance) — IT Admin CO เท่านั้น</div>
+          <div class="card-title">IT Admin อัพโหลด Opening Balance ใหม่ (ต่ำกว่าเดิม) → CO เช็ค Opening ≥ Remaining? → ไม่โอน API R10</div>
+          <div class="tags">
+            <span class="tag tag-store">IT Admin Only</span>
+            <span class="tag tag-inv">Remaining Balance — Decrease</span>
+            <span class="tag" style="background:#FFF3E0;color:#E65100">ไม่โอน Petty Cash</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Role</span><span class="mv">IT Admin เท่านั้น — ไม่ต้อง SM approve | ไม่ส่ง API ไป R10 | ไม่โอนเงิน Petty Cash Safe</span></div>
+        <div class="mg"><span class="ml">Check</span><span class="mv">Opening (ใหม่) ≥ Remaining Balance (ปัจจุบัน)? → True: no action | False: แจ้ง HO team</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">IT Admin<br>upload ลดวงเงิน</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill" style="background:#E65100">CO Check</div><div class="f-role">Opening ≥<br>Remaining?</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">Payment &amp;<br>JV Adjust</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Batch Auto<br>Update Balance</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">ทำจ่าย<br>สำเร็จ</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">IT Admin อัพโหลด Opening Balance ใหม่ที่ต่ำกว่าเดิม (เช่น จาก 50,000 → 30,000)<span class="ok">→ CO ตรวจสอบ condition ทันที</span></div></li>
+          <li class="step"><span class="step-n">2A</span><div class="step-body"><strong>True (Opening ≥ Remaining):</strong> Opening ใหม่ 30,000 ≥ Remaining 25,000 → ลดวงเงินได้เลย ไม่ต้องทำอะไรเพิ่ม<span class="ok">→ Fixed Float = 30,000, Remaining Balance ไม่เปลี่ยน (25,000)</span></div></li>
+          <li class="step"><span class="step-n">2B</span><div class="step-body"><strong>False (Opening &lt; Remaining):</strong> Opening ใหม่ 20,000 &lt; Remaining 25,000 → CO แจ้ง HO team<span class="ok">→ HO team รับ notification ให้ดำเนินการ</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys erp">ERP</span> Payment &amp; JV Adjust → Batch auto update Remaining Balance<span class="ok">→ Remaining Balance อัปเดตถูกต้อง, ไม่มีการโอนเงิน Petty Cash Safe</span></div></li>
+          <li class="step"><span class="step-n">4</span><div class="step-body">Verify: <strong>Petty Cash Safe (R10) ไม่เปลี่ยน</strong> — การลดวงเงินกระทบแค่ Fixed Float ใน CO เท่านั้น<span class="ok">→ <span class="safe-tag safe-petty-dn">Petty Cash: ไม่เปลี่ยน</span> (ต่างจาก Increase ที่โอนจริง)</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /phase-body -->
+</div><!-- /phase 1 -->
+
+
+<!-- ══════════════════════════════════════════════════
+     PHASE 2 — ทำ Invoice
+══════════════════════════════════════════════════ -->
+<div class="phase ph2">
+  <div class="phase-hdr">
+    <span class="phase-badge">Phase 2</span>
+    <span class="phase-title">ทำ Invoice — ทุก Invoice Type · ทุก Approval Flow · Exception Paths</span>
+    <span class="phase-sub">F01 → F11 · Hyper/Super · BU LOTUS/AREIT</span>
+  </div>
+  <div class="phase-body">
+
+    <!-- F01 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F01 · Paid Out General — Auto Approve</div>
+          <div class="card-title">Standard Paid Out General ≤ 1,000 THB → Auto Approve → ERP → Report</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Standard · Paid Out General</span>
+            <span class="tag tag-amt">≤ 1,000 THB</span>
+            <span class="tag tag-auto">Auto Approve</span>
+            <span class="tag tag-vat">No VAT / No WHT</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser (สร้าง) → ระบบ Auto</span></div>
+        <div class="mg"><span class="ml">Inv Desc เช่น</span><span class="mv">ค่าเครื่องเขียน / เงินบริจาค / วัสดุสิ้นเปลือง</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Storeuser<br>สร้าง invoice</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP draft</div><div class="f-role">รับทันที<br>(pending)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill aut">Auto Approve</div><div class="f-role">≤1,000<br>ระบบอนุมัติ<br><span class="safe-tag safe-co-dn">CO Safe ↓</span></div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill tax">ICETAX</div><div class="f-role">ไม่มี<br>VAT/WHT</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">AP Validated<br>+ Voucher</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Complete</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Daily PO<br>Report</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">Storeuser login → สร้าง Paid Out General 800 THB (No VAT/No WHT) → เลือก BU, Invoice Desc, แนบเอกสาร<span class="ok">→ Invoice auto-approved ทันที (ไม่ผ่าน SM)</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body"><span class="step-sys erp">ERP</span> สร้าง AP + Reserve Amount → Voucher Number แสดงใน CO Manage Invoice<span class="ok">→ Voucher ถูกต้อง, Reserved amount ลดจาก balance</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys mail">Email</span> Complete + <span class="step-sys rpt">NCR</span> Daily Paid Out Report อัปเดต<span class="ok">→ invoice ปรากฏใน report ถูกต้อง</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F02 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F02 · Paid Out General — SM Approval (1 ระดับ)</div>
+          <div class="card-title">Standard Paid Out General 1,001–10,000 THB → SM อนุมัติ → ERP</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper</span>
+            <span class="tag tag-inv">Standard · Paid Out General</span>
+            <span class="tag tag-amt">1,001 – 10,000 THB</span>
+            <span class="tag tag-vat">VAT + WHT</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser → Supcash (review) → SM (approve)</span></div>
+        <div class="mg"><span class="ml">Inv Desc เช่น</span><span class="mv">ค่าซ่อมแซม / ค่าเดินทาง / ค่าน้ำมัน / ค่าโรงแรม</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Storeuser<br>สร้าง</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP draft</div><div class="f-role">รับทันที<br>(pending)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Req to SM</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">SM Approve<br><span class="safe-tag safe-co-dn">CO Safe ↓</span></div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill tax">ICETAX</div><div class="f-role">VAT+WHT</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill ccm">R10 บันทึก</div><div class="f-role">parallel ①<br><span class="safe-tag safe-petty-dn">Petty ↓</span></div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill" style="background:#4A148C">HO Approve</div><div class="f-role">parallel ②</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">Payment<br>+ Voucher</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill petty">Petty ↑</div><div class="f-role">CO API<br>Transfer</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Cash Receipt<br><span class="safe-tag safe-co-up">CO Safe ↑</span></div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Daily PO<br>Report</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">Storeuser สร้าง 5,000 THB (VAT 7% + WHT) → กรอก Vendor name, เลขผู้เสียภาษี, เลขใบกำกับ, วันที่ invoice<span class="ok">→ Pending SM, Email "Request Approve" ส่ง SM</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">SM login → Pending Invoice → ตรวจสอบ attachment + vendor info → Approve<span class="ok">→ Status = Approved</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys tax">ICETAX</span> record VAT 7% + WHT → <span class="step-sys erp">ERP</span> AP + Voucher<span class="ok">→ ICETAX log ตรงกับ invoice, Voucher แสดงใน CO</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F03 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F03 · Paid Out General — SM → AGM (2 ระดับ)</div>
+          <div class="card-title">Standard Paid Out General 10,001–30,000 THB → SM อนุมัติ L1 → AGM อนุมัติ L2</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper</span>
+            <span class="tag tag-inv">Standard · Paid Out General</span>
+            <span class="tag tag-amt">10,001 – 30,000 THB</span>
+            <span class="tag tag-vat">VAT + WHT</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser → SM (L1) → AGM (L2)</span></div>
+        <div class="mg"><span class="ml">Extra</span><span class="mv">Reference Voucher Number · Email Reminder (ถ้า AGM ไม่อนุมัติภายใน SLA)</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Storeuser</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP draft</div><div class="f-role">รับทันที</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Req to SM</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">SM L1<br><span class="safe-tag safe-co-dn">CO Safe ↓</span></div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Req to AGM<br>+Reminder</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">AGM L2<br>(สุดท้าย)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill tax">ICETAX</div><div class="f-role">Tax</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill ccm">R10 บันทึก</div><div class="f-role">parallel ①</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill" style="background:#4A148C">HO Approve</div><div class="f-role">parallel ②</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">AP + Payment</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill petty">Petty ↑</div><div class="f-role">CO API</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Report</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">สร้าง 20,000 THB พร้อม Reference Voucher Number และ Effective Date ในอนาคต<span class="ok">→ CO validate fields, Pending SM</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">SM approve L1 → <span class="step-sys mail">Email</span> "Request Approve" + "Reminder" (ถ้าเกิน SLA) ส่ง AGM<span class="ok">→ Invoice status = Pending AGM</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body">AGM approve L2 → Final approved → ทั้ง 2 level ปรากฏใน Invoice timeline<span class="ok">→ ICETAX + ERP ทำงาน, Voucher แสดงใน CO</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F04 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F04 · Paid Out General — SM → AGM → RMD (3 ระดับ)</div>
+          <div class="card-title">Standard Paid Out General 30,001–100,000 THB → Full 3-Level Approval</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper</span>
+            <span class="tag tag-inv">Standard · Paid Out General</span>
+            <span class="tag tag-amt">30,001 – 100,000 THB</span>
+            <span class="tag tag-vat">VAT + WHT</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser → SM → AGM → RMD</span></div>
+        <div class="mg"><span class="ml">Extra</span><span class="mv">Auto Decimal Rounding · Fully Paid · Reimburse Balance to Store</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Storeuser<br>+Rounding</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP draft</div><div class="f-role">รับทันที</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">SM L1<br><span class="safe-tag safe-co-dn">CO Safe ↓</span></div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">AGM L2</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">RMD L3<br>(สุดท้าย)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill tax">ICETAX</div><div class="f-role">Tax</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill ccm">R10 บันทึก</div><div class="f-role">parallel ①</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill" style="background:#4A148C">HO Approve</div><div class="f-role">parallel ②</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">Payment<br>Fully Paid</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill petty">Petty ↑</div><div class="f-role">CO API<br>Transfer</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Cash Receipt<br><span class="safe-tag safe-co-up">CO Safe ↑</span></div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Report</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">สร้าง invoice 75,000 THB — ระบบแสดง Auto Decimal Rounding Line ก่อน submit<span class="ok">→ Line amount + rounding = total ถูกต้อง</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">SM → AGM → RMD อนุมัติตามลำดับ (3 rounds), Email Reminder ทำงานถ้าเกิน SLA<span class="ok">→ Invoice = Fully Approved, timeline ครบ 3 levels</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys erp">ERP</span> Fully Paid → CO Reimburse Balance to Store → Supcash กด Cash Receipt<span class="ok">→ CO Safe balance เพิ่ม, ACCT 20200 Report อัปเดต</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F05 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F05 · Paid Out Utility — Full Chain + Partially Payment</div>
+          <div class="card-title">Paid Out Utility 200,001–300,000 THB → 3-Level → ERP Partial + Full Pay → Movement Report</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper</span>
+            <span class="tag tag-inv">Standard · Paid Out Utility</span>
+            <span class="tag tag-amt">200,001 – 300,000 THB</span>
+            <span class="tag tag-vat">VAT + WHT</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser → SM → AGM → RMD → ERP HO Finance</span></div>
+        <div class="mg"><span class="ml">Inv Desc เช่น</span><span class="mv">ค่าไฟฟ้า / ค่าน้ำ / ค่าแก๊ส / ค่าทำความสะอาด / ค่าโทรศัพท์</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">สร้าง<br>Utility</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">SM→AGM<br>→RMD</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill tax">ICETAX</div><div class="f-role">Tax</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">Partial<br>Payment 1</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">Final Pay<br>Fully Paid</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Reimburse</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Weekly PO<br>+Movement</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">สร้าง Paid Out Utility "ค่าไฟฟ้า" 250,000 THB → VAT + WHT Vendor info<span class="ok">→ ผ่าน 3-level approval</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body"><span class="step-sys erp">ERP</span> Partially Payment 150,000 (จ่ายก่อน)<span class="ok">→ CO แสดง Partial Payment status, ค้าง 100,000</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys erp">ERP</span> จ่ายส่วนที่เหลือ 100,000 → Fully Paid → <span class="step-sys rpt">NCR</span> Weekly PO Report + Cash Movement Report<span class="ok">→ ทั้ง 2 รายการแสดงใน Movement Report ถูกต้อง</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F06 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F06 · Advance General + Credit Memo / Debit Memo Settlement</div>
+          <div class="card-title">เงินยืมทดรองจ่าย → ERP จ่าย Advance → ส่งใบเสร็จ → Credit/Debit Memo → Paid In คืน</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Standard + Credit Memo + Debit Memo</span>
+            <span class="tag tag-vat">VAT + WHT</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser → SM (→AGM) → ERP → Supcash (settlement)</span></div>
+        <div class="mg"><span class="ml">Inv Desc</span><span class="mv">เงินยืมทดรองจ่าย-ทั่วไป / เงินเบิก-PF / การซื้อสินค้าเงินสด Ambient / Fresh food</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">สร้าง Advance<br>General</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Approval<br>chain</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">จ่าย Advance<br>(AP)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">สร้าง Credit/<br>Debit Memo</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill ccm">CCM</div><div class="f-role">Paid In<br>คืนเงิน</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill tax">ICETAX</div><div class="f-role">Tax settle</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Paid In<br>Report</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">Storeuser สร้าง Advance General "เงินยืมทดรองจ่าย" → ผ่าน approval → <span class="step-sys erp">ERP</span> จ่ายเงิน advance<span class="ok">→ CO Safe balance ลด, Advance = Paid</span></div></li>
+          <li class="step"><span class="step-n">2A</span><div class="step-body"><strong>Credit Memo</strong> (ใช้น้อยกว่า advance): Storeuser ส่งใบเสร็จจริง → สร้าง Credit Memo เชื่อมกับ Advance original → <span class="step-sys ccm">CCM</span> รับ Paid In (คืนเงินส่วนต่าง)<span class="ok">→ CO Paid In record = Credit Memo/Cancel, balance เพิ่ม</span></div></li>
+          <li class="step"><span class="step-n">2B</span><div class="step-body"><strong>Debit Memo</strong> (ใช้มากกว่า advance): สร้าง Debit Memo เพิ่มจากยอด advance เดิม<span class="ok">→ ERP AP เพิ่มยอดที่ขาด, ไม่มี Paid In</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys tax">ICETAX</span> settle ภาษีตาม actual → <span class="step-sys rpt">NCR</span> Daily Paid In + Reimbursement Report<span class="ok">→ ยอดสุทธิถูกต้อง</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F07 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F07 · Reject (1–3 ครั้ง) → Edit → Resubmit → Approve</div>
+          <div class="card-title">Invoice ถูก Reject พร้อม Reason → Storeuser แก้ไข field ที่ unlock → Resubmit → Approve</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Standard (ทุก type)</span>
+            <span class="tag" style="background:#FFEBEE;color:#C62828">Reject Flow</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser → SM (Reject) → Storeuser (Edit) → SM (Approve)</span></div>
+        <div class="mg"><span class="ml">Reject Reasons</span><span class="mv">#1 แนบเอกสารไม่ครบ · #3 เบิกผิดประเภท · #6 ยอดไม่ถูกต้อง · #7 VAT/WHT ผิด · #99 อื่นๆ</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Storeuser<br>สร้าง</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rej">CO</div><div class="f-role">SM<br>Reject</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Reject +<br>Reason</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Storeuser<br>Edit (unlock)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Resubmit</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">SM<br>Approve</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">AP</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">Storeuser สร้าง invoice (แนบเอกสารไม่ครบ ตั้งใจ) → Pending SM<span class="ok">→ Invoice รอ SM</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">SM Reject → เลือก Reason #1 "แนบเอกสารไม่ครบ" → ระบบ unlock เฉพาะ field "Attachment" เท่านั้น → <span class="step-sys mail">Email</span> Reject ส่ง Storeuser<span class="ok">→ Invoice = Rejected, Reject count = 1</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body">Storeuser แก้ไขเฉพาะ Attachment → Resubmit → Pending SM อีกครั้ง (Reject count = 1)<span class="ok">→ ไม่สามารถแก้ field อื่นที่ไม่ได้ unlock</span></div></li>
+          <li class="step"><span class="step-n">4</span><div class="step-body">Test Reject #3 (unlock Distribution Combination, Invoice Description, Remark) และ #7 (unlock Vendor VAT info fields)<span class="ok">→ ทุก Reason unlock field ถูกต้องตาม Config</span></div></li>
+          <li class="step"><span class="step-n">5</span><div class="step-body">SM approve final → <span class="step-sys erp">ERP</span> + <span class="step-sys mail">Email</span> Complete → Invoice history แสดง reject/edit timeline ครบ<span class="ok">→ Reject counter และ timeline ถูกต้อง</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F08 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F08 · Cancel Invoice — ก่อน / หลัง Approve</div>
+          <div class="card-title">Cancel ขณะ Pending (pre-approval) AND Cancel หลัง Approve (Void Payment)</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Standard (ทุก type)</span>
+            <span class="tag" style="background:#FFF3E0;color:#E65100">Cancel Flow</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser/Supcash (cancel before) · HO/SM (cancel after approve)</span></div>
+        <div class="mg"><span class="ml">Functions</span><span class="mv">Cancel Invoice · Create New Y/N · Void Payment · Email Cancel · Paid In (Cancel) · CCM update</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">สร้าง<br>invoice</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill can">CO</div><div class="f-role">Cancel<br>(ก่อน approve)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Cancel<br>notice</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill ccm">CCM</div><div class="f-role">Status<br>update</div></div>
+          <div class="f-arr" style="padding:0 10px"><div style="width:1px;height:16px;background:var(--border);margin:0 auto"></div><div style="font-size:8px;color:var(--t3)">OR</div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">Approved<br>AP record</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill can">CO</div><div class="f-role">Cancel<br>(หลัง approve)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">Void<br>Payment</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">A</span><div class="step-body"><strong>Cancel ก่อน Approve:</strong> Storeuser/Supcash cancel ขณะ status = Pending → ระบบถาม "Create New Invoice? (Y/N)"<span class="ok">→ Invoice = Cancelled, CCM update, Email Cancel ส่ง, ไม่ผ่าน ERP</span></div></li>
+          <li class="step"><span class="step-n">B</span><div class="step-body"><strong>Cancel หลัง Approve:</strong> Invoice Approved + ERP มี AP → CO Cancel → <span class="step-sys erp">ERP</span> Void Payment → CO Paid In (Cancel) บันทึก<span class="ok">→ CO Safe balance reverse กลับ, report ไม่นับ Void invoice</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F09 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F09 · Approve with Conditions</div>
+          <div class="card-title">SM อนุมัติแบบมีเงื่อนไข → บันทึก Condition Note → AGM รับทราบ → Final Approve</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Standard (ทุก type)</span>
+            <span class="tag" style="background:#FFF8E1;color:#F57C00">Conditional</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser → SM (Approve w/ Condition) → AGM (final)</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Storeuser</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill" style="background:#F57C00">CO</div><div class="f-role">SM Approve<br>w/ Condition</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Condition<br>note</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">AGM<br>Final OK</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">AP</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Report</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">SM เลือก "Approve with Conditions" + กรอก condition comment (ไม่ใช่ reject)<span class="ok">→ Status = Approved with Conditions, condition บันทึกใน Invoice</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body"><span class="step-sys mail">Email</span> แสดง condition note ให้ Storeuser + AGM → AGM เห็น condition ก่อนตัดสินใจ<span class="ok">→ AGM approve final → ERP + NCR Report</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body">ตรวจสอบ Invoice history แสดง label "Approved with Conditions" และ note ครบ<span class="ok">→ ไม่หาย, ติด label ถูกต้อง</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F10 -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F11 · Reimbursement — ERP Payment → Cash Receipt → BIP Report</div>
+          <div class="card-title">Paid Out Approved → ERP Accounting → CO Reimburse → Supcash Cash Receipt → BIP</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">ทุก Paid Out type หลัง approve</span>
+            <span class="tag tag-vat">All VAT/WHT</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">HO Finance (ERP) · SM (CO view) · Supcash (Cash Receipt)</span></div>
+        <div class="mg"><span class="ml">Note</span><span class="mv">SM role ไม่เห็น Cash Receipt button (role gate) · Storeuser ไม่เห็นเช่นกัน</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Invoice<br>Approved</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">HO Approve<br>→ Payment</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">BIP Report<br>(Oracle)</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO API</div><div class="f-role">Auto Transfer<br>CO→Petty</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill petty">Petty Safe ↑</div><div class="f-role">R10 รับเงิน</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Supcash<br>Cash Receipt</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill mail">Email</div><div class="f-role">Reimburse<br>complete</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO Safe ↑</div><div class="f-role">Remaining<br>Balance เพิ่ม</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body"><span class="step-sys erp">ERP</span> HO Approve → ERP Payment posted → CO ส่ง <strong>Auto API Transfer</strong> จาก CO Safe → Petty Cash Safe (R10) อัตโนมัติ<span class="ok">→ <span class="safe-tag safe-petty-up">Petty Cash Safe ↑</span> CO Reimbursement module อัปเดต</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">Supcash login → Reimbursement page → เห็น Cash Receipt button "กดเพื่อยืนยันเติมเงิน" → กด Confirm<span class="ok">→ CO Safe balance เพิ่ม, status = Complete</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body">Verify SM login → <strong>ไม่เห็น</strong> Cash Receipt button (role gate)<span class="ok">→ Role gate ถูกต้อง: เฉพาะ Supcash เห็น</span></div></li>
+          <li class="step"><span class="step-n">4</span><div class="step-body"><span class="step-sys mail">Email</span> "Reimbursement Payment" → ACCT 20200 Report + Reimbursement Report อัปเดต<span class="ok">→ รายงานสะท้อนยอดรับเงินถูกต้อง</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- F11 Safe Transfer -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">F12 · Safe Transfer — CCM R10 ↔ CO Safe</div>
+          <div class="card-title">CCM R10 ส่ง Paid In → CO บันทึก → Safe Transfer ออก → CCM รับ Paid Out</div>
+          <div class="tags">
+            <span class="tag tag-store">Hyper / Super</span>
+            <span class="tag tag-inv">Safe Transfer · Paid In (CCM)</span>
+            <span class="tag" style="background:var(--ccm-bg);color:var(--ccm)">CCM Integration</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">CCM Accounts</span><span class="mv">Paid In: 201 / 444 / 949 &nbsp;·&nbsp; Paid Out: 317 / 368</span></div>
+        <div class="mg"><span class="ml">Roles</span><span class="mv">Storeuser (CCM) · Supcash (CO confirm)</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill ccm">CCM R10</div><div class="f-role">POS ส่ง<br>Paid In 201/444</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">API R10<br>รับ Paid In</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Safe<br>balance ↑</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Safe Transfer<br>record</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill ccm">CCM R10</div><div class="f-role">Paid Out<br>317/368</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Safe Transfer<br>+ Movement</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Scenario Steps</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body"><span class="step-sys ccm">CCM R10</span> POS ส่ง Paid In ผ่าน API R10 → CO รับและบันทึก Paid In record (acct 201/444/949)<span class="ok">→ CO Paid In module แสดง transaction, Safe balance เพิ่ม</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">Supcash บันทึก Safe Transfer (CO Safe → Petty Cash) → CO Safe balance ลด → CCM รับ Paid Out 317/368<span class="ok">→ CCM ยืนยัน Petty Cash balance ถูกต้อง</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body"><span class="step-sys rpt">NCR</span> Safe Transfer Report + Cash Movement Report แสดงทุก transaction<span class="ok">→ ยอดปิด = ยอดเปิด + Paid In - Safe Transfer (balance)</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+  </div><!-- /phase-body -->
+</div><!-- /phase 2 -->
+
+
+<!-- ══════════════════════════════════════════════════
+     PHASE 3 — ดู Report
+══════════════════════════════════════════════════ -->
+<div class="phase ph3">
+  <div class="phase-hdr">
+    <span class="phase-badge">Phase 3</span>
+    <span class="phase-title">ดู Report — 8 Report Types · ทุกระบบ</span>
+    <span class="phase-sub">ตรวจสอบหลัง Phase 2 ทุก scenario</span>
+  </div>
+  <div class="phase-body">
+    <div class="card" style="padding:0">
+      <table class="rpt-table">
+        <thead>
+          <tr>
+            <th>Report</th>
+            <th>ระบบที่ดู</th>
+            <th>Triggered จาก</th>
+            <th>Role ที่เห็น</th>
+            <th>สิ่งที่ต้องตรวจ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Daily Paid Out Report</strong></td>
+            <td><span class="trigger rpt">NCR</span></td>
+            <td>ทุก Paid Out invoice Approved</td>
+            <td>SM · HO · HOM</td>
+            <td>ยอดรวม Paid Out วันนี้ถูกต้อง, ทุก invoice แสดง</td>
+          </tr>
+          <tr>
+            <td><strong>Daily Paid In Report</strong></td>
+            <td><span class="trigger rpt">NCR</span></td>
+            <td>CCM Paid In / Credit Memo คืนเงิน</td>
+            <td>SM · HO · HOM</td>
+            <td>Paid In จาก CCM (201/444/949) แสดงครบ</td>
+          </tr>
+          <tr>
+            <td><strong>Weekly Paid In Report</strong></td>
+            <td><span class="trigger rpt">NCR</span></td>
+            <td>รวม Paid In รายสัปดาห์</td>
+            <td>HO · HOM · RMD</td>
+            <td>ยอดสะสม 7 วันถูกต้อง</td>
+          </tr>
+          <tr>
+            <td><strong>Weekly Paid Out Report</strong></td>
+            <td><span class="trigger rpt">NCR</span></td>
+            <td>รวม Paid Out รายสัปดาห์</td>
+            <td>HO · HOM · RMD</td>
+            <td>ยอดสะสม 7 วันถูกต้อง</td>
+          </tr>
+          <tr>
+            <td><strong>Safe Transfer Report</strong></td>
+            <td><span class="trigger rpt">NCR</span></td>
+            <td>ทุก Safe Transfer (CO ↔ CCM)</td>
+            <td>SM · HO</td>
+            <td>ทุก transfer แสดง, ยอด net ถูกต้อง</td>
+          </tr>
+          <tr>
+            <td><strong>Cash Movement Report</strong></td>
+            <td><span class="trigger rpt">NCR</span></td>
+            <td>Initial Cash / Increase / Decrease / Transfer</td>
+            <td>SM · Supcash · HO</td>
+            <td>ทุก movement ตามลำดับเวลา, ยอดปิด = ยอดเปิด ± รายการ</td>
+          </tr>
+          <tr>
+            <td><strong>Reimbursement Report</strong></td>
+            <td><span class="trigger co">CO</span></td>
+            <td>Supcash กด Cash Receipt (confirm)</td>
+            <td>SM · HO · Supcash</td>
+            <td>เฉพาะ invoice ที่ Supcash confirm Cash Receipt แสดง</td>
+          </tr>
+          <tr>
+            <td><strong>ACCT 20200 Report</strong></td>
+            <td><span class="trigger co">CO</span></td>
+            <td>Reimbursement complete</td>
+            <td>HO Finance · SM</td>
+            <td>รายการบัญชี 20200 ตรงกับ ERP AP, ไม่มี gap</td>
+          </tr>
+          <tr>
+            <td><strong>BIP Report (Oracle Fusion)</strong></td>
+            <td><span class="trigger erp">ERP</span></td>
+            <td>ERP Accounting Payment posted</td>
+            <td>HO Finance</td>
+            <td>BIP แสดง payment detail ครบ, ตรงกับ CO Reimbursement record</td>
+          </tr>
+          <tr>
+            <td><strong>Paid Out Report (CO)</strong></td>
+            <td><span class="trigger co">CO</span></td>
+            <td>Invoice approved + ERP AP created</td>
+            <td>SM · HO · HOM</td>
+            <td>Filter ได้ตาม Invoice Type, Store, Date range, Status</td>
+          </tr>
+          <tr>
+            <td><strong>ERP Master Log</strong></td>
+            <td><span class="trigger erp">ERP</span> <span class="trigger co">CO</span></td>
+            <td>ทุก API sync ระหว่าง CO ↔ ERP</td>
+            <td>IT Admin · HO Tech</td>
+            <td>ไม่มี error log, ทุก sync success, ไม่มี duplicate</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Report verification scenario -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-left">
+          <div class="card-id">R01 · Report Verification Scenario</div>
+          <div class="card-title">หลังรัน Phase 2 ครบ — ตรวจสอบ Report ทุกประเภทว่าสะท้อนข้อมูลถูกต้อง</div>
+          <div class="tags">
+            <span class="tag tag-rpt">All Reports</span>
+            <span class="tag tag-store">Hyper / Super</span>
+          </div>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="mg"><span class="ml">Roles</span><span class="mv">SM · HO · HOM · Supcash · HO Finance · IT Admin</span></div>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow">
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Paid Out<br>Report</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">Reimburse<br>Report</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill co">CO</div><div class="f-role">ACCT 20200</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill erp">ERP</div><div class="f-role">BIP<br>Report</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Daily / Weekly<br>Paid In / Out</div></div>
+          <div class="f-arr"><div class="f-arr-line"></div></div>
+          <div class="f-node"><div class="f-pill rpt">NCR</div><div class="f-role">Safe Transfer<br>+ Movement</div></div>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="steps-title">Verification Checklist</div>
+        <ul class="step-list">
+          <li class="step"><span class="step-n">1</span><div class="step-body">CO Paid Out Report: filter วันนี้ → ทุก invoice จาก F01–F09 ปรากฏครบ, Amount ถูกต้อง, Status ถูกต้อง (Approved / Cancelled / Void)<span class="ok">→ ไม่มี invoice หาย, ยอดรวมตรงกับ ERP</span></div></li>
+          <li class="step"><span class="step-n">2</span><div class="step-body">NCR Daily Paid Out + Daily Paid In: ยอดรวม = ผลรวม invoice วันนี้<span class="ok">→ ตรงกับ CO Paid Out Report (cross-check ระหว่าง 2 ระบบ)</span></div></li>
+          <li class="step"><span class="step-n">3</span><div class="step-body">Cash Movement Report: แสดง Initial Cash (S1-02) → Increase → Decrease → Safe Transfer → Reimbursement ตามลำดับ<span class="ok">→ ยอด closing balance = opening + Paid In - Paid Out ถูกต้อง</span></div></li>
+          <li class="step"><span class="step-n">4</span><div class="step-body">ERP BIP Report vs CO Reimbursement Report: รายการตรงกัน, ไม่มี gap<span class="ok">→ ACCT 20200 ตรงกับ BIP</span></div></li>
+          <li class="step"><span class="step-n">5</span><div class="step-body">ERP Master Log: ไม่มี error / ไม่มี duplicate ในการ sync ทุก invoice<span class="ok">→ Log clean, ทุก API call = success</span></div></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /phase 3 -->
+
+<!-- ── OUT OF SCOPE ── -->
+<div style="margin-top:20px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px">
+  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:10px">ขอบเขตที่ยังไม่ครอบคลุมใน Scenarios นี้</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:#B71C1C">
+    <span>✗ Super store threshold (AM/OM แทน AGM)</span>
+    <span>✗ BU AREIT specific flow</span>
+    <span>✗ Email Config admin (ตั้งค่า Email template)</span>
+    <span>✗ Master Reject Reason management (CRUD)</span>
+    <span>✗ Attachment Redesign UI</span>
+    <span>✗ Position HO Approval (Phase 2.3)</span>
+    <span>✗ Update Invoice – Change Invoice Type</span>
+  </div>
+</div>
+
+</div><!-- /main -->

@@ -1,0 +1,106 @@
+# Test data values used across suites.
+# Do not hardcode branch IDs, user IDs, or amounts directly in .robot files.
+# Load DB-sourced records dynamically via scripts/db_helper.py at test setup time.
+
+# ---------------------------------------------------------------------------
+# Paid Out — Approval tier test amounts
+# Rule: use the UPPER BOUND of each tier range (right side of range)
+# Source: TC_UAT_CO_Integrate R10.xlsx > Conditions details sheet
+# ---------------------------------------------------------------------------
+
+# Hyper format approval limits
+HYPER_PAID_OUT_GEN_AUTO:    1000      # <= 1,000       → Auto Approve (no SM needed)
+HYPER_PAID_OUT_GEN_SM:      10000     # 1,001-10,000   → SM approves
+HYPER_PAID_OUT_GEN_AGM:     30000     # 10,001-30,000  → AGM approves
+HYPER_PAID_OUT_GEN_RMD:     100000    # 30,001-100,000 → RMD approves
+
+HYPER_PAID_OUT_UTIL_AUTO:   1000      # <= 1,000       → Auto Approve
+HYPER_PAID_OUT_UTIL_SM:     100000    # 1,001-100,000  → SM approves
+HYPER_PAID_OUT_UTIL_AGM:    200000    # 100,001-200,000→ AGM approves
+HYPER_PAID_OUT_UTIL_RMD:    300000    # 200,001-300,000→ RMD approves
+
+HYPER_ADV_GEN_AUTO:         1000
+HYPER_ADV_GEN_SM:           10000
+HYPER_ADV_GEN_AGM:          30000
+HYPER_ADV_GEN_RMD:          100000
+
+HYPER_ADV_UTIL_AUTO:        1000
+HYPER_ADV_UTIL_SM:          100000
+HYPER_ADV_UTIL_AGM:         200000
+HYPER_ADV_UTIL_RMD:         300000
+
+# Supermarket format approval limits (middle approver = AM/OM, not AGM)
+SUPER_PAID_OUT_GEN_AUTO:    1000      # <= 1,000       → Auto Approve
+SUPER_PAID_OUT_GEN_SM:      10000     # 1,001-10,000   → SM approves
+SUPER_PAID_OUT_GEN_AMOM:    30000     # 10,001-30,000  → AM/OM approves
+SUPER_PAID_OUT_GEN_RMD:     100000    # 30,001-100,000 → RMD approves
+
+SUPER_PAID_OUT_UTIL_AUTO:   1000      # <= 1,000       → Auto Approve
+SUPER_PAID_OUT_UTIL_SM:     20000     # 1,001-20,000   → SM approves
+SUPER_PAID_OUT_UTIL_AMOM:   100000    # 20,001-100,000 → AM/OM approves
+SUPER_PAID_OUT_UTIL_RMD:    200000    # 100,001-200,000→ RMD approves
+
+SUPER_ADV_GEN_AUTO:         1000
+SUPER_ADV_GEN_SM:           10000
+SUPER_ADV_GEN_AMOM:         30000
+SUPER_ADV_GEN_RMD:          100000
+
+SUPER_ADV_UTIL_AUTO:        1000
+SUPER_ADV_UTIL_SM:          20000
+SUPER_ADV_UTIL_AMOM:        100000
+SUPER_ADV_UTIL_RMD:         200000
+
+# ---------------------------------------------------------------------------
+# Active test store format (Gmail accounts in .env = Supermarket format)
+# Use SUPER_* variables above when writing test cases with these accounts
+# ---------------------------------------------------------------------------
+TEST_STORE_FORMAT: "supermarket"
+
+# ---------------------------------------------------------------------------
+# Paid Out — Supplier (PETTY CASH ADMIN)
+# ---------------------------------------------------------------------------
+PO_SUPPLIER_LOTUS:          "PETTY CASH ADMIN"
+PO_SUPPLIER_AREIT:          "PETTY CASH ADMIN_PF"
+
+# ---------------------------------------------------------------------------
+# Master Data > Remaining Balance — Create new record
+# Source: user-specified test data (2026-06-19)
+# ---------------------------------------------------------------------------
+RB_SUPPLIER_SITE:       "WF-PATTAYA"
+RB_STORE_NUMBER:        "5004"
+RB_COST_CENTER:         "10054"
+RB_STORE_TYPE:          "HYPERMARKET"
+RB_FIXED_FLOAT:         "1000000.13"
+RB_WRONG_COST_CENTER:   "99999"
+RB_NEGATIVE_FLOAT:      "-500"
+# Effective date is computed at runtime (+30 days from today) — see keyword
+
+RB_SUPPLIER_SITE_2:     "WF-TRAD"
+RB_STORE_NUMBER_2:      "5093"
+RB_COST_CENTER_2:       "10143"
+RB_STORE_TYPE_2:        "HYPERMARKET"
+
+RB_SUPPLIER_SITE_3:     "WFSP-LARDPRAO"
+RB_STORE_NUMBER_3:      "6619"
+RB_COST_CENTER_3:       "15241"
+RB_STORE_TYPE_3:        "SUPERMARKET"
+
+# Invalid date test values (written as text strings in import Excel — not Excel datetime)
+RB_INVALID_DATE_DAY:    "30-Feb-26"       # day that does not exist in February
+RB_INVALID_DATE_MONTH:  "01/13/2026"      # month 13 does not exist
+RB_INVALID_DATE_YEAR:   "01-Jan-99999"    # year 99999 far out of valid range
+
+# ---------------------------------------------------------------------------
+# Legacy / general amounts
+# ---------------------------------------------------------------------------
+DEFAULT_OPENING_AMOUNT: 10000
+DEFAULT_SAFE_DROP_AMOUNT: 5000
+
+# Branch IDs used in test suites (verify these exist in PPE before running)
+TEST_BRANCH_ID: ""
+
+# These must be populated at test setup from .env or db_helper — do not set values here
+ADMIN_USER: ""
+MANAGER_USER: ""
+CASHIER_USER: ""
+AUDITOR_USER: ""

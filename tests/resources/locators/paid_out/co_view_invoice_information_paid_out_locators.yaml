@@ -1,0 +1,7 @@
+# View Invoice Information — Paid Out locators
+# Used when reviewing a single invoice (from Pending or Manage Invoice pages)
+
+co_view_invoice_information_paid_out_locator:
+    btn_approve:  //button/span[text()="Approve"]
+    popup_invoice:
+        lbl_invoice_approved: //div//p[contains(text(),'has been Approved.')]

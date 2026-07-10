@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "e2e-test-cases",
+      "runtimeExecutable": "C:\\Users\\TH15010814\\OneDrive - Lotus's\\Documents\\automation_setup3\\Python\\python.exe",
+      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "C:\\Users\\TH15010814\\OneDrive - Lotus's\\Documents\\Cash Office Rebuild"],
+      "port": 8765
+    }
+  ]
+}

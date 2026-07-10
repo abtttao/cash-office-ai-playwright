@@ -1,0 +1,20 @@
+# Reimbursement page locators — verified against live PPE app 2026-06-25
+# DOM inspection findings:
+#   Homepage card   → <button class="mx-link ..."><span>Reimbursement</span></button>
+#   Page heading    → <div class="mx-title pageheader-title">Reimbursement</div>
+#   Cash Receipt    → <button class="balance-item initial-cash-wrap">Cash Receipt...</button>
+#   Sidebar label   → <a href="/reimbursement"><label class="subitem-label">Reimbursement</label></a>
+
+co_reimbursement_locator:
+    # Homepage quick-access card — button with mx-link class, span child contains text
+    lnk_homepage_reimbursement:    //button[contains(@class,'mx-link')][.//span[normalize-space()='Reimbursement']]
+
+    # Sidebar Paid Out accordion → Reimbursement label (same pattern as other Paid Out items)
+    lnk_sidebar_reimbursement:     //li[img[@title='Paid Out']]//label[normalize-space()='Reimbursement']
+
+    # Reimbursement page heading — confirmed class from live DOM
+    lbl_page_header:               //div[contains(@class,'pageheader-title') and normalize-space()='Reimbursement']
+
+    # Cash Receipt button — class confirmed from live DOM
+    # Visible for SUPCASH and SM; must NOT be visible for Store User
+    btn_cash_receipt:              //button[contains(@class,'initial-cash-wrap')]

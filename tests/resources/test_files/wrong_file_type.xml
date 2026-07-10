@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<remaining_balance>
+  <record>
+    <supplier_site>WF-PATTAYA</supplier_site>
+    <store_number>5004</store_number>
+    <cost_center>10054</cost_center>
+    <effective_date>23-JUL-26</effective_date>
+    <fixed_float>1000000.13</fixed_float>
+  </record>
+</remaining_balance>

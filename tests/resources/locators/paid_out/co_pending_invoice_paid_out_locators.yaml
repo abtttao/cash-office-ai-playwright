@@ -1,0 +1,36 @@
+# Pending Invoice — Paid Out locators
+# Bug B9 addressed in page keywords: Sleep 3s replaced with element waits
+
+co_pending_invoice_locator:
+    buttons:
+        btn_search:         //button/span[contains(translate(text(), "Search", "search"), "search")]
+        btn_reset:          //button/span[contains(translate(text(), "Reset", "reset"), "reset")]
+        btn_view:           //button/span[contains(translate(text(), "View", "view"), "view")]
+        btn_approve:        //button/span[contains(translate(text(), "Approve", "approve"), "approve")]
+        btn_reject:         //button/span[contains(translate(text(), "Reject", "Reject"), "Reject")]
+        btn_cancel_invoice: //button/span[text()="Cancel Invoice"]
+
+    invoice_lists:
+        invoice_row:  //td[contains(@data-testid, "table-data-0")]/p[text()="***replace***"]
+
+    popup_invoice:
+        btn_ok:                           //span[contains(translate(text(), "OK", "ok"), "ok")]
+        btn_cancel:                       //div[@data-testid="reject-saleperson-list"]//button//span[contains(text(), "Cancel")]
+        lbl_invoice_approve_next_level:   //div[contains(text(),'Approved and sent to the next level')]
+        lbl_invoice_lasted_approve_success: //div[contains(text(),'Invoice ***replace*** Approval successfully')]
+        lbl_invoice_approve_success:      //div[contains(text(),'Approved and sent to the next level')]
+        lbl_invoice_cancel:               //div[contains(text(),'Are you sure you want to Cancel this invoice?')]
+        lbl_cancel_success:               //div[contains(text(),'Cancel Invoice ***replace*** successfully')]
+        cancel_invoice:
+            btn_cancel_opt:   //div[@class='modal-body']//div[contains(.,'Cancel Reason')]//parent::div//button
+            opt_cancel_reason: //li//span[contains(text(),'***replace***')]
+            txt_comment:      //div[@class='modal-body']//div[contains(.,'Comment')]//parent::div//textarea
+            btn_cancel:       //div[@data-testid="reject-saleperson-list"]//button//span[contains(text(), "Cancel")]
+
+    popup_reject:
+        btn_confirm_reject:   //div[@data-testid="reject-saleperson-list"]//button//span[contains(text(), "Reject")]
+        btn_reject_opt:       //button[@data-testid="combobox-button-dropdown"]
+        otp_reject_reason:    //li[@data-testid='combobox-option-label-dropdown']//span[text()='03 - เบิกผิดประเภทค่าใช้จ่าย']
+        txt_reject_comment:   //div[@class='modal-body']//div[contains(.,'Comment')]//parent::div//textarea
+        btn_reject:           //button[@data-testid='button-confirm-warning']//span[text()='Reject']
+        lbl_reject_success:   //div[contains(text(),'Reject Invoice ***replace*** successfully')]

@@ -1,0 +1,90 @@
+# Create Invoice — Paid Out locators
+# Bug B7 fixed: lbl_total_amount_included_vat (was 'includeed')
+
+co_create_invoice_paid_out_locator:
+    invoice_header:
+        txt_voucher_number:   //input[@data-testid='input-vouchernumber']
+        lbl_invoice:          //div[text()=" Create Invoice "]
+        txt_information:      //div[label[text()="***replace***"]]/following-sibling::div//input
+        invoice_number:
+            txt_prefix_code:  //div[text()=" / "]/preceding-sibling::div//input
+            txt_subfix_code:  //div[text()=" / "]/following-sibling::div//input
+        attachment:
+            txt_attachment:       //input[@type="file"]
+            btn_attachment:       //div[label[text()="Attachment"]]/following-sibling::div//button[@data-testid="base-button"]
+            btn_attachment_vat:   //*[contains(@class, "gap-4")]/div[2]/div[1]/div
+            btn_attachment_wht:   //*[contains(@class, "gap-4")]/div[6]/div[1]/div
+            btn_add_attachment:   //button[span[text()="Add Attachment"]]
+            btn_browse:           //button[contains(text(), "Browse")]
+            btn_save:             //button[span[text()="Save"]]
+            btn_close:            //button[@data-testid="button-search"]/span[text()="Close"]
+        btn_action:   //button[@data-testid="button-edit"][.//span[text()="***replace***"]]
+
+    approve_invoice:
+        lbl_invoice_row:  //tr/td/p[text()="***replace***"]
+
+    lines:
+        btn_add_item_line:    //div[label[text()="Lines"]]/following-sibling::div//button[@data-testid="button-add-lines"]
+        # ****replace**** = row index (4-star), ***replace*** = column index (3-star)
+        txt_line:             //table[@id="tableline"]//tr[****replace****]//td[***replace***]//input
+        btn_vat_select:       (//tbody//tr[***replace***]//button)[2]
+        btn_vat_code:         //li/span[text()='***replace***']
+        btn_wht_select:       (//tbody//tr[***replace***]//button)[3]
+        btn_wht_code:         //li/span[contains(text(),'***replace***')]
+        btn_type_select:      (//tbody//tr[***replace***]//button)[1]
+        btn_wht_type:         //li/span[text()='WHT']
+        check_vat:            '(//tbody//tr[***replace***]//input[@type="checkbox" and not(@style="display: none;")])[1]'
+        check_wht:            '(//tbody//tr[***replace***]//input[@type="checkbox" and not(@style="display: none;")])[2]'
+        txt_wht_distribution: //tbody//tr[***replace***]//td[3]//input
+        table_line:
+            line_no:                   '1'
+            type:                      '2'
+            distribution_combination:  '3'
+            description:               '4'
+            remark:                    '5'
+            amount:                    '6'
+            vat_code:                  '8'
+            wht_code:                  '10'
+
+    vat_wht_supplier_information:
+        txt_sellername:      //input[@data-testid="sellername"]
+        txt_selleraddress:   //div[@data-testid="selleraddress"]//textarea
+        txt_sellertaxnumber: //input[@data-testid="sellertaxnumber"]
+        txt_sellertaxbranch: //input[@data-testid="sellertaxbranch"]
+
+    vat_information:
+        txt_vat_invoice_date:   //div[@data-testid="textblank_vatinvoicedate"]
+        txt_vat_invoice_number: //input[@data-testid="input-vatinfoinvoicenumber"]
+
+    wht_information:
+        txt_selleraddress:         //div[@data-testid="selleraddress"]
+        btn_withholding_condition: //div[contains(.,'เงื่อนไขการหัก')]/following-sibling::div/div[@data-testid="select-store-format"]//button
+        btn_withholding_option:    //li/span[text()='***replace***']
+
+    popup_create_success:
+        btn_ok:              //span[contains(translate(text(), "OK", "ok"), "ok")]
+        lbl_invoice_created: //div[contains(text(),'Invoice has been created.')]
+        lbl_no_approval:     //div[contains(text(),'No approval was found for the final step. Please contact administrator (Approval Limit)')]
+
+co_create_invoice_paid_out_label:
+    invoice_header:
+        lbl_business_unit:              Business Unit
+        lbl_supplier:                   Supplier
+        lbl_supplier_site:              Supplier Site
+        lbl_th_tax_location:            TH-Tax Location
+        lbl_invoice_group:              Invoice Group
+        lbl_invoice_number:             Invoice Number
+        lbl_invoice_date:               Invoice Date
+        lbl_invoice_type:               Invoice Type
+        lbl_invoice_description:        ' Invoice Description'
+        lbl_total_paid_amount:          Total Paid Amount
+        lbl_total_base_amount:          Total Base Amount
+        lbl_total_vat_amount:           Total Vat Amount
+        lbl_total_amount_included_vat:  Total Amount Included Vat
+        lbl_total_wht:                  Total WHT
+        lbl_total_invoice_amount:       Total Invoice Amount
+        lbl_attachment_title:           Title
+    buttons:
+        lbl_save_and_create_next:  Save and Create Next
+        lbl_print:                 Print
+        lbl_close:                 Close

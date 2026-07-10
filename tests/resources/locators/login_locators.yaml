@@ -1,0 +1,18 @@
+# Login locators — OneLogin SSO (lotus-dev.onelogin.com)
+# Two-step flow: Step 1 = username + Continue, Step 2 = password + Continue
+
+# Step 1 — Username
+LOGIN_USERNAME_FIELD:   css=input[type='text']
+LOGIN_CONTINUE_BTN:     css=button[type='submit']
+
+# Step 2 — Password (same submit button selector, different step)
+LOGIN_PASSWORD_FIELD:   css=input[type='password']
+
+# Post-login indicator — Lotus's logo appears in top nav after redirect to /home
+POST_LOGIN_INDICATOR:   xpath=(//img[@alt='Workflow'])[1]
+
+# Loading screen — teal screen shown briefly after SSO redirect (wait for it to disappear)
+LOADING_INDICATOR:      xpath=//*[normalize-space()='Loading']
+
+# Logout — needs /find-locator session to confirm real selector (img[@alt='Sign Out'] not found in DOM)
+LOGOUT_BTN:             xpath=//img[@alt='Sign Out']
